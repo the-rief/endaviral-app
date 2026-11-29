@@ -96,6 +96,7 @@ async function doLogin() {
   // ── API call ──────────────────────────────────────────────────────────────
   try {
     const data = await api('/auth/login', { method:'POST', body:JSON.stringify({email, password:pass}) });
+    if (data.totp_required || data.totp_setup) { evShowTfa(data); return; } // admins: authenticator code next (admin_2fa.js)
     token = data.token || data.access_token;
     currentUser = data.user || data;
     localStorage.setItem('ev_token', token);
