@@ -74,7 +74,7 @@ let _acAdminCurrentSubTab = 'overview';
 function acAdminSubTab(tab) {
   _acAdminCurrentSubTab = tab;
 
-  ['overview', 'funnel', 'revenue', 'guides', 'leaderboard', 'comments', 'insights', 'feedback'].forEach(t => {
+  ['overview', 'funnel', 'revenue', 'transactions', 'guides', 'leaderboard', 'comments', 'insights', 'feedback'].forEach(t => {
     const el = document.getElementById('acSubTab-' + t);
     if (!el) return;
     el.style.borderBottomColor = t === tab ? 'var(--green)' : 'transparent';
@@ -82,7 +82,7 @@ function acAdminSubTab(tab) {
     el.style.fontWeight        = t === tab ? '800' : '700';
   });
 
-  ['overview', 'funnel', 'revenue', 'guides', 'leaderboard', 'comments', 'insights', 'feedback'].forEach(t => {
+  ['overview', 'funnel', 'revenue', 'transactions', 'guides', 'leaderboard', 'comments', 'insights', 'feedback'].forEach(t => {
     const p = document.getElementById('acAdminPane-' + t);
     if (p) p.style.display = t === tab ? '' : 'none';
   });
@@ -95,6 +95,7 @@ function acAdminSubTab(tab) {
     overview:    { title: 'ACADEMY OVERVIEW',    sub: 'Learners, levels, streaks & premium ownership', fn: adminLoadAcademyOverview },
     funnel:      { title: 'ACADEMY FUNNEL',       sub: 'Where learners drop off, lesson by lesson',     fn: adminLoadAcademyFunnel },
     revenue:     { title: 'ACADEMY REVENUE',      sub: 'Premium module sales + loyalty points economy', fn: adminLoadAcademyRevenue },
+    transactions:{ title: 'ACADEMY TRANSACTIONS', sub: 'Every course & guide payment: buyer, phone, M-Pesa receipt, status', fn: () => adminLoadAcademyTransactions(true) },
     guides:      { title: 'PREMIUM GUIDES (PDF)', sub: 'Growth Strategy guide sales, buyers, payments & downloads', fn: adminLoadAcademyGuides },
     leaderboard: { title: 'ACADEMY LEADERBOARD',  sub: 'Top learners ranked by XP',                     fn: adminLoadAcademyLeaderboard },
     comments:    { title: 'LESSON COMMENTS',      sub: 'Questions & comments left on individual lessons — reply, hide or follow up', fn: () => adminLoadAcademyComments(true) },
@@ -838,4 +839,97 @@ async function adminLoadAcademyInsights() {
     </div>
     ${card('Free preview → purchase', `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;color:var(--muted);"><thead><tr><th style="text-align:left;padding:8px 10px;">Premium course</th><th style="text-align:right;padding:8px 10px;">Read free lesson</th><th style="text-align:right;padding:8px 10px;">Then bought</th><th style="text-align:right;padding:8px 10px;">Conversion</th></tr></thead><tbody>${previews}</tbody></table></div>`)}
   `;
+}
+
+
+// ─── Transactions (individual M-Pesa payments for courses + guides) ─────────
+// Backend: GET /academy/admin/purchases?status=&q=&limit=&offset=
+let _acTxOffset = 0;
+const _AC_TX_LIMIT = 50;
+
+async function adminLoadAcademyTransactions(reset) {
+  const container = document.getElementById('adminAcademyTransactions');
+  if (!container) return;
+  if (reset) _acTxOffset = 0;
+
+  // Keep the filter bar between reloads so typing isn't lost
+  if (!document.getElementById('acTxStatus')) {
+    const sel = "background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;";
+    container.innerHTML = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <select id="acTxStatus" onchange="adminLoadAcademyTransactions(true)" style="${sel}">
+          <option value="success">Paid</option>
+          <option value="all">All attempts</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <input id="acTxSearch" type="search" placeholder="Search receipt, phone, name or email…"
+          onkeydown="if(event.key==='Enter')adminLoadAcademyTransactions(true)"
+          style="${sel}flex:1;min-width:220px;"/>
+        <button class="btn-secondary" onclick="adminLoadAcademyTransactions(true)"><svg class=ev-i aria-hidden=true><use href=#ev-search></use></svg> Search</button>
+      </div>
+      <div id="acTxSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px;"></div>
+      <div id="acTxList"></div>`;
+  }
+
+  const list = document.getElementById('acTxList');
+  list.innerHTML = `<div class="loading-spinner"><div class="spinner"></div><span>Loading transactions…</span></div>`;
+
+  const qs = new URLSearchParams({
+    status: document.getElementById('acTxStatus').value,
+    limit: _AC_TX_LIMIT, offset: _acTxOffset,
+  });
+  const q = document.getElementById('acTxSearch').value.trim();
+  if (q) qs.set('q', q);
+
+  let data;
+  try { data = await api(`/academy/admin/purchases?${qs}`); }
+  catch (e) {
+    list.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></div><p>${esc(e.message)}</p></div>`;
+    return;
+  }
+
+  const card = (label, val) => `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">${label}</div>
+      <div style="font-size:20px;font-weight:700;margin-top:4px;">${val}</div></div>`;
+  document.getElementById('acTxSummary').innerHTML =
+    card('Transactions', data.total) + card('Total amount', fmtKES(data.revenue_kes));
+
+  const items = data.items || [];
+  if (!items.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-receipt></use></svg></div><p>No transactions match this filter.</p></div>`;
+    return;
+  }
+
+  const badge = st => {
+    const m = { success: ['rgba(61,212,74,.14)', 'var(--green)', 'Paid'], pending: ['rgba(255,193,7,.14)', '#ffc107', 'Pending'],
+                failed: ['rgba(255,82,82,.14)', '#ff6b6b', 'Failed'], cancelled: ['rgba(122,143,173,.16)', '#a9b8d0', 'Cancelled'] };
+    const [bg, fg, l] = m[st] || m.pending;
+    return `<span style="font-size:11px;padding:3px 8px;border-radius:6px;background:${bg};color:${fg};">${l}</span>`;
+  };
+  const waDigits = ph => { let d = String(ph || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '254' + d.slice(1); return d; };
+
+  const pages = Math.ceil(data.total / _AC_TX_LIMIT), page = Math.floor(_acTxOffset / _AC_TX_LIMIT) + 1;
+  list.innerHTML = `<div class="tbl-wrap"><table>
+    <thead><tr><th>Date</th><th>Buyer</th><th>Item</th><th>Amount</th><th>Paid from</th><th>M-Pesa receipt</th><th>Status</th><th></th></tr></thead>
+    <tbody>${items.map(t => `
+      <tr>
+        <td style="font-size:12.5px;">${t.created_at ? new Date(t.created_at).toLocaleString() : '—'}</td>
+        <td><strong>${esc(t.name)}</strong>${t.email ? `<div style="font-size:11px;color:var(--muted);">${esc(t.email)}</div>` : ''}</td>
+        <td>${esc(t.module_title)}<div style="font-size:11px;color:var(--muted);">${t.kind === 'guide' ? 'PDF guide' : 'Course module'}</div></td>
+        <td>${fmtKES(t.amount_kes)}</td>
+        <td><a href="tel:+${esc(waDigits(t.phone))}" style="color:var(--white);">${esc(t.phone)}</a></td>
+        <td>${t.mpesa_receipt
+          ? `<span title="Click to copy" style="cursor:pointer;font-family:monospace;font-weight:700;color:var(--green);" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(t.mpesa_receipt)}').then(()=>toast('Receipt copied','success'))">${esc(t.mpesa_receipt)}</span>`
+          : '<span style="color:var(--muted);">—</span>'}</td>
+        <td>${badge(t.status)}</td>
+        <td><a class="action-btn" href="https://wa.me/${esc(waDigits(t.phone))}?text=${encodeURIComponent(`Hi ${String(t.name || '').split(' ')[0] || 'there'}, this is the EndaViral Creator Academy team regarding your "${t.module_title}" purchase.`)}" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</a></td>
+      </tr>`).join('')}</tbody>
+  </table></div>
+  ${pages > 1 ? `<div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;font-size:13px;">
+    <button class="btn-secondary" ${page <= 1 ? 'disabled' : ''} onclick="_acTxOffset=Math.max(0,_acTxOffset-${_AC_TX_LIMIT});adminLoadAcademyTransactions()">‹ Prev</button>
+    <span style="color:var(--muted);">Page ${page} of ${pages}</span>
+    <button class="btn-secondary" ${page >= pages ? 'disabled' : ''} onclick="_acTxOffset+=${_AC_TX_LIMIT};adminLoadAcademyTransactions()">Next ›</button>
+  </div>` : ''}`;
 }

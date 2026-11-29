@@ -3343,6 +3343,7 @@ tbody td{padding:13px 16px;font-size:14px;}
             <button id="acSubTab-overview"    onclick="acAdminSubTab('overview')"    style="background:none;border:none;border-bottom:2px solid var(--green);color:var(--green);font-weight:800;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Overview</button>
             <button id="acSubTab-funnel"      onclick="acAdminSubTab('funnel')"      style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Funnel</button>
             <button id="acSubTab-revenue"     onclick="acAdminSubTab('revenue')"     style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Revenue</button>
+            <button id="acSubTab-transactions" onclick="acAdminSubTab('transactions')" style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Transactions</button>
             <button id="acSubTab-guides"      onclick="acAdminSubTab('guides')"      style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Guides (PDF)</button>
             <button id="acSubTab-leaderboard" onclick="acAdminSubTab('leaderboard')" style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Leaderboard</button>
             <button id="acSubTab-comments"    onclick="acAdminSubTab('comments')"    style="background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 4px;cursor:pointer;font-family:'Montserrat',sans-serif;">Comments</button>
@@ -3352,6 +3353,7 @@ tbody td{padding:13px 16px;font-size:14px;}
           <div id="acAdminPane-overview"><div id="adminAcademyOverview"></div></div>
           <div id="acAdminPane-funnel" style="display:none;"><div id="adminAcademyFunnel"></div></div>
           <div id="acAdminPane-revenue" style="display:none;"><div id="adminAcademyRevenue"></div></div>
+          <div id="acAdminPane-transactions" style="display:none;"><div id="adminAcademyTransactions"></div></div>
           <div id="acAdminPane-guides" style="display:none;"><div id="adminAcademyGuides"></div></div>
           <div id="acAdminPane-leaderboard" style="display:none;"><div id="adminAcademyLeaderboard"></div></div>
           <div id="acAdminPane-comments" style="display:none;"><div id="adminAcademyComments"></div></div>
@@ -3471,6 +3473,10 @@ tbody td{padding:13px 16px;font-size:14px;}
           <div class="sec-hd" style="flex-wrap:wrap;gap:12px;">
             <div><div class="sec-title"><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg> CONSULTATIONS</div><div class="sec-sub">Paid "Hire EndaViral" bookings across all four packages. Call these people, review their account, set up the session</div></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="consultPayFilter" onchange="loadAdminConsultations()" style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;" title="Paid bookings only, or every M-Pesa attempt (incl. failed / pending)">
+                <option value="paid">Paid only</option>
+                <option value="all">All payment attempts</option>
+              </select>
               <select id="consultStageFilter" onchange="loadAdminConsultations()" style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;">
                 <option value="">All paid bookings</option>
                 <option value="to_contact">To contact</option>
@@ -3512,6 +3518,45 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="field"><label>Date &amp; Time</label><input type="datetime-local" id="consultScheduleAt"/></div>
       <div class="field"><label>Google Meet Link</label><input type="text" id="consultMeetLink" placeholder="https://meet.google.com/xxx-xxxx-xxx"/></div>
       <button class="btn-primary" style="width:100%;" onclick="adminConsultSaveSchedule()">Save</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ CONSULTATIONS: MESSAGE CUSTOMER ══════════════════ -->
+  <div class="modal-overlay" id="consultMsgModal" onclick="if(event.target===this)adminConsultCloseMessage()">
+    <div class="modal" style="max-width:480px;">
+      <button class="modal-close" onclick="adminConsultCloseMessage()"><svg class=ev-i aria-hidden=true><use href=#ev-x></use></svg></button>
+      <div class="modal-title" style="margin-bottom:4px;">Message <span id="consultMsgName"></span></div>
+      <div class="modal-sub" style="margin-bottom:14px;" id="consultMsgSub"></div>
+      <div class="field">
+        <label>Template</label>
+        <select id="consultMsgTemplate" onchange="adminConsultApplyTemplate()" style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;width:100%;">
+          <option value="intro">First contact: set up the call</option>
+          <option value="missed">Tried calling: please call back</option>
+          <option value="scheduled">Session details / Meet link</option>
+          <option value="followup">After the call: follow-up</option>
+        </select>
+      </div>
+      <div class="field"><label>Message (edit before sending)</label><textarea id="consultMsgText" rows="7" style="width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--white);font-size:13.5px;font-family:'Montserrat',sans-serif;resize:vertical;"></textarea></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:2px 0 14px;cursor:pointer;" id="consultMsgMarkWrap">
+        <input type="checkbox" id="consultMsgMark" checked/> Mark as contacted when I send
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-primary" onclick="adminConsultSend('whatsapp')"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> WhatsApp</button>
+        <button class="btn-secondary" onclick="adminConsultSend('sms')"><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg> SMS</button>
+        <button class="btn-secondary" id="consultMsgEmailBtn" onclick="adminConsultSend('email')"><svg class=ev-i aria-hidden=true><use href=#ev-mail></use></svg> Email</button>
+        <button class="btn-secondary" onclick="adminConsultSend('call')"><svg class=ev-i aria-hidden=true><use href=#ev-phone-call></use></svg> Call</button>
+      </div>
+      <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="adminConsultSend('copy')"><svg class=ev-i aria-hidden=true><use href=#ev-clipboard></use></svg> Copy message</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ CONSULTATIONS: PAYMENT RECEIPT ══════════════════ -->
+  <div class="modal-overlay" id="consultReceiptModal" onclick="if(event.target===this)adminConsultCloseReceipt()">
+    <div class="modal" style="max-width:440px;">
+      <button class="modal-close" onclick="adminConsultCloseReceipt()"><svg class=ev-i aria-hidden=true><use href=#ev-x></use></svg></button>
+      <div class="modal-title" style="margin-bottom:4px;"><svg class=ev-i aria-hidden=true><use href=#ev-receipt></use></svg> Payment receipt</div>
+      <div class="modal-sub" style="margin-bottom:14px;">M-Pesa payment for this consultation booking</div>
+      <div id="consultReceiptBody"></div>
     </div>
   </div>
 
