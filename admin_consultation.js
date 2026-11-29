@@ -164,7 +164,8 @@ function _renderAdminConsultations() {
         <td>${b.meet_link ? `<a href="${esc(b.meet_link)}" target="_blank" rel="noopener" style="color:var(--green);">Join link</a>${b.scheduled_at ? `<div style="font-size:11px;color:var(--muted);">${new Date(b.scheduled_at).toLocaleString()}</div>` : ''}` : '—'}</td>
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="action-btn" style="background:rgba(61,212,74,.14);color:var(--green);border-color:rgba(61,212,74,.4);" onclick="adminConsultOpenMessage('${esc(b.id)}')"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</button>
+            <button class="action-btn" style="background:rgba(61,212,74,.14);color:var(--green);border-color:rgba(61,212,74,.4);" onclick="adminConsultOpenInbox('${esc(b.id)}')" title="Open this customer's chat in the Support inbox"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</button>
+            <button class="action-btn" onclick="adminConsultOpenMessage('${esc(b.id)}')" title="Send by WhatsApp, SMS, email or call"><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg> WhatsApp / SMS</button>
             ${paid ? `
             ${!b.contacted_at ? `<button class="action-btn" onclick="adminConsultMarkContacted('${esc(b.id)}')">Mark Contacted</button>` : ''}
             <button class="action-btn" onclick="adminConsultOpenSchedule('${esc(b.id)}')">${b.scheduled_at ? 'Reschedule' : 'Schedule'}</button>
@@ -212,6 +213,25 @@ function _consultTemplate(key, b) {
 }
 
 let _adminConsultMsgId = null;
+
+// "Message" → the customer's conversation in the admin Support inbox, with a
+// ready-to-edit message in the reply box (or the first-message box if they
+// have never chatted with support).
+function adminConsultOpenInbox(id) {
+  const b = _adminConsultCache.find(x => x.id === id);
+  if (!b) return;
+  if (!b.user_id) {
+    toast('This booking isn\'t linked to a customer account, so there\'s no support inbox. Use WhatsApp / SMS instead.', 'error');
+    adminConsultOpenMessage(id);
+    return;
+  }
+  const tpl = b.status !== 'success' ? 'intro' : b.completed_at ? 'followup' : b.scheduled_at ? 'scheduled' : 'intro';
+  adminMessageCustomer(b.user_id, b.account_email || '', {
+    label: b.account_name || b.name || b.account_email || b.phone,
+    prefill: _consultTemplate(tpl, b),
+    type: 'other',
+  });
+}
 
 function adminConsultOpenMessage(id) {
   const b = _adminConsultCache.find(x => x.id === id);

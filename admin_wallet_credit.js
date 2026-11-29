@@ -221,7 +221,8 @@ function _awcCustomers(items) {
         <td style="white-space:nowrap;">
           <button class="action-btn" onclick="awcOpenUser('${uid}')"><svg class=ev-i aria-hidden=true><use href=#ev-book></use></svg> History</button>
           ${uid ? `<button class="action-btn" onclick="adminMessageCustomer('${uid}','${email}')"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</button>` : ''}
-          ${_awcIsAdmin() ? `<button class="action-btn" onclick="awcAdjust('${uid}','${esc(c.user.name || c.user.email || '')}')">±</button>` : ''}
+          ${_awcIsAdmin() && uid ? `<button class="action-btn" style="color:#ff6b6b;border-color:rgba(255,107,107,.4);" data-uid="${uid}" data-name="${esc(c.user.name || c.user.email || '')}" onclick="awcRemoveCredit({id:this.dataset.uid,name:this.dataset.name})" title="Take back credit, e.g. credited by mistake">− Remove</button>` : ''}
+          ${_awcIsAdmin() ? `<button class="action-btn" onclick="awcAdjust('${uid}','${esc(c.user.name || c.user.email || '')}')" title="Add or remove any amount">±</button>` : ''}
         </td>
       </tr>`;
     }).join('')}</tbody></table></div>`;
@@ -271,6 +272,7 @@ async function awcOpenUser(userId) {
        ${rows ? `<div class="tbl-wrap" style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Type</th><th>Detail</th><th>Amount</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table></div>`
               : '<div class="empty-state"><p>No wallet activity.</p></div>'}`,
       `${_awcIsAdmin() ? `<button class="btn-secondary" style="width:auto;" data-uid="${esc(userId)}" data-name="${esc(name)}" onclick="awcBankDeposit({id:this.dataset.uid,name:this.dataset.name})"><svg class=ev-i aria-hidden=true><use href=#ev-bank></use></svg> Bank transfer</button>` : ''}
+       ${_awcIsAdmin() && d.balance > 0 ? `<button class="btn-secondary" style="width:auto;color:#ff6b6b;border-color:rgba(255,107,107,.4);" data-uid="${esc(userId)}" data-name="${esc(name)}" onclick="awcRemoveCredit({id:this.dataset.uid,name:this.dataset.name}, ()=>awcOpenUser(this.dataset.uid))">− Remove credit</button>` : ''}
        ${_awcIsAdmin() ? `<button class="btn-secondary" style="width:auto;" data-uid="${esc(userId)}" data-name="${esc(name)}" onclick="awcAdjust(this.dataset.uid,this.dataset.name)">± Adjust credit</button>` : ''}
        <button class="btn-primary" style="width:auto;margin:0;" onclick="awcCloseModal()">Close</button>`);
   } catch (e) {
@@ -481,5 +483,117 @@ async function awcBankDepositGo() {
   } catch (e) {
     err(e.message || String(e));
     btn.disabled = false; btn.textContent = 'Credit wallet';
+  }
+}
+
+/* ── Remove credit (e.g. credited by mistake) ─────────────────────────────
+ * awcRemoveCredit({id, name}, afterFn?, threadId?)
+ *   Admin picks how much to take back (max = current balance), gives a reason,
+ *   and — when opened from a support chat — can tell the customer in that chat.
+ *   Uses POST /admin/wallet-credit/adjust with a negative amount: the server
+ *   refuses anything above the balance and logs the admin's name. */
+let _awcRm = null;
+
+async function awcRemoveCredit(user, afterFn, threadId) {
+  if (!_awcIsAdmin()) { toast('Only admins can remove wallet credit', 'error'); return; }
+  if (!user || !user.id) return;
+  _awcRm = { user, after: typeof afterFn === 'function' ? afterFn : null, threadId: threadId || null, balance: 0 };
+  _awcModal('Remove wallet credit', '<div class="loading-spinner"><div class="spinner"></div><span>Checking balance…</span></div>');
+  let bal = 0;
+  try { bal = Number((await api('/admin/wallet-credit/user/' + encodeURIComponent(user.id))).balance || 0); }
+  catch (e) { _awcModal('Remove wallet credit', `<div style="color:#ff5252;">${esc(e.message || e)}</div>`); return; }
+  _awcRm.balance = bal;
+  const name = user.name || user.email || 'this customer';
+  if (bal <= 0) {
+    _awcModal('Remove wallet credit', `<div style="font-size:13px;">${esc(name)} has <b>KES 0</b> in their wallet, so there's nothing to remove.</div>`,
+      `<button class="btn-primary" style="width:auto;margin:0;" onclick="awcCloseModal()">Close</button>`);
+    return;
+  }
+  const field = 'width:100%;background:var(--navy);border:1px solid var(--border);border-radius:10px;padding:11px 12px;color:var(--white);font-size:14px;font-family:inherit;margin:6px 0 12px;box-sizing:border-box;';
+  const lbl = 'font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.3px;';
+  _awcModal('Remove wallet credit',
+    `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(61,212,74,.08);border:1px solid rgba(61,212,74,.3);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+       <div><div style="font-size:12px;color:var(--muted);">Customer</div><div style="font-weight:800;">${esc(name)}</div></div>
+       <div style="text-align:right;"><div style="font-size:12px;color:var(--muted);">Current wallet</div><div style="font-weight:900;font-size:18px;color:#3dd44a;">${fmtKES(bal)}</div></div>
+     </div>
+     <label style="${lbl}">AMOUNT TO REMOVE (KES)</label>
+     <div style="display:flex;gap:8px;align-items:center;">
+       <input id="awcRmAmt" type="number" min="1" max="${bal}" step="0.01" value="${bal}" oninput="awcRemovePreview()" style="${field}margin-bottom:0;flex:1;font-size:16px;font-weight:700;"/>
+       <button type="button" class="btn-secondary" style="width:auto;white-space:nowrap;" onclick="document.getElementById('awcRmAmt').value=${bal};awcRemovePreview()">Remove all</button>
+     </div>
+     <div id="awcRmAfter" style="font-size:12px;margin:6px 0 12px;"></div>
+     <label style="${lbl}">REASON (shown in the customer's wallet history)</label>
+     <select id="awcRmReason" onchange="awcRemovePreview()" style="${field}">
+       <option value="Credited by mistake">Credited by mistake</option>
+       <option value="Duplicate credit">Duplicate credit (credited twice)</option>
+       <option value="Bank transfer not received">Bank transfer not received / reversed</option>
+       <option value="Refund issued in error">Refund issued in error (order was delivered)</option>
+       <option value="other">Other…</option>
+     </select>
+     <input id="awcRmReasonOther" maxlength="250" placeholder="Short reason" oninput="awcRemovePreview()" style="${field}display:none;"/>
+     ${_awcRm.threadId ? `
+     <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:6px;">
+       <input type="checkbox" id="awcRmNotify" checked onchange="document.getElementById('awcRmMsgBox').style.display=this.checked?'':'none'"/> Tell the customer in their support chat
+     </label>
+     <div id="awcRmMsgBox"><textarea id="awcRmMsg" rows="3" oninput="this.dataset.edited='1'" style="${field}resize:vertical;"></textarea></div>` : ''}
+     <div style="font-size:11px;color:var(--muted);line-height:1.5;">The credit is taken out straight away so it can't be spent on orders. This is logged with your name.</div>
+     <div id="awcRmErr" style="margin-top:8px;font-size:12px;"></div>`,
+    `<button class="btn-secondary" style="width:auto;" onclick="awcCloseModal()">Cancel</button>
+     <button class="btn-primary" style="width:auto;margin:0;background:linear-gradient(135deg,#ff6b6b,#d94848);" id="awcRmGo" onclick="awcRemoveCreditGo()">Remove credit</button>`);
+  awcRemovePreview();
+}
+
+function _awcRmReason() {
+  const sel = document.getElementById('awcRmReason')?.value || '';
+  if (sel === 'other') return (document.getElementById('awcRmReasonOther')?.value || '').trim();
+  return sel;
+}
+
+function awcRemovePreview() {
+  if (!_awcRm) return;
+  const amt = parseFloat(document.getElementById('awcRmAmt')?.value) || 0;
+  const other = document.getElementById('awcRmReasonOther');
+  if (other) other.style.display = document.getElementById('awcRmReason')?.value === 'other' ? '' : 'none';
+  const after = document.getElementById('awcRmAfter');
+  if (after) {
+    if (amt <= 0) after.innerHTML = '<span style="color:#ffb020;">Enter an amount above 0.</span>';
+    else if (amt > _awcRm.balance) after.innerHTML = `<span style="color:#ff5252;">That's more than their wallet (${fmtKES(_awcRm.balance)}).</span>`;
+    else after.innerHTML = `<span style="color:var(--muted);">Wallet after removal: </span><b>${fmtKES(_awcRm.balance - amt)}</b>`;
+  }
+  const msg = document.getElementById('awcRmMsg');
+  if (msg && !msg.dataset.edited) {
+    const first = String(_awcRm.user.name || '').split(/[\s@]/)[0] || 'there';
+    const reason = _awcRmReason().toLowerCase();
+    msg.value = `Hi ${first}, a correction on your EndaViral wallet: ${amt > 0 ? fmtKES(amt) : 'the credit'} ${reason ? `was ${reason.replace(/^credited /, 'credited ').replace(/^duplicate credit.*/, 'credited twice').replace(/^bank transfer not received.*/, 'credited for a bank transfer we have not received').replace(/^refund issued in error.*/, 'refunded in error, as your order was delivered')}` : 'was credited by mistake'}, so it has been removed. Your wallet is now ${fmtKES(Math.max(0, _awcRm.balance - amt))}. Sorry for any confusion. Reply here if you have any questions.`;
+  }
+}
+
+async function awcRemoveCreditGo() {
+  if (!_awcRm) return;
+  const err = (t) => { document.getElementById('awcRmErr').innerHTML = `<span style="color:#ff5252;">${esc(t)}</span>`; };
+  const amt = Math.round((parseFloat(document.getElementById('awcRmAmt')?.value) || 0) * 100) / 100;
+  const reason = _awcRmReason();
+  if (amt <= 0) return err('Enter the amount to remove.');
+  if (amt > _awcRm.balance) return err(`You can remove at most ${fmtKES(_awcRm.balance)}.`);
+  if (reason.length < 3) return err('Give a reason.');
+  const notify = document.getElementById('awcRmNotify')?.checked && _awcRm.threadId;
+  const text = (document.getElementById('awcRmMsg')?.value || '').trim();
+  if (notify && !text) return err('Write the message to the customer, or untick "Tell the customer".');
+  const btn = document.getElementById('awcRmGo'); btn.disabled = true; btn.textContent = 'Removing…';
+  try {
+    const r = await api('/admin/wallet-credit/adjust', { method: 'POST', body: JSON.stringify({ user_id: _awcRm.user.id, amount: -amt, reason }) });
+    let note = '';
+    if (notify) {
+      try { await api(`/support/admin/threads/${_awcRm.threadId}/reply`, { method: 'POST', body: JSON.stringify({ body: text }) }); note = ' · customer told in chat'; }
+      catch (e) { note = ' · but the chat message failed: ' + (e.message || e); }
+    }
+    toast(`Removed ${fmtKES(amt)}. Wallet is now ${fmtKES(r.balance)}${note}`, note.includes('failed') ? 'error' : 'success');
+    const after = _awcRm.after;
+    awcCloseModal(); _awcRm = null; window._awcSum = null;
+    if (after) after();
+    else if (document.getElementById('walletCreditRoot')?.offsetParent) loadAdminWalletCredit();
+  } catch (e) {
+    err(e.message || e);
+    btn.disabled = false; btn.textContent = 'Remove credit';
   }
 }

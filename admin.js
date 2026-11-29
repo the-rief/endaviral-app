@@ -3292,6 +3292,7 @@ async function openSupportThread(threadId, opts) {
               ${t.board && t.board.topic ? `<span class="sup-topic" style="color:#b9c6d8;">${esc(t.board.topic)}</span>` : ''}
               ${t.user?.credit_balance == null ? '' : `<span title="EndaViral Wallet — order credit from refunds. The customer pays with it at checkout (Pay with Wallet / Wallet + M-Pesa). Can't be withdrawn." style="background:${t.user.credit_balance > 0 ? 'rgba(61,212,74,.15)' : 'rgba(255,255,255,.06)'};color:${t.user.credit_balance > 0 ? '#3dd44a' : '#93a3ba'};border:1px solid ${t.user.credit_balance > 0 ? 'rgba(61,212,74,.4)' : '#1e2a40'};border-radius:999px;padding:2px 9px;font-weight:700;"><svg class=ev-i aria-hidden=true><use href=#ev-card></use></svg> Wallet ${fmtKES(t.user.credit_balance)}</span>`}
               ${(currentUser?.role === 'admin' && t.user?.id && typeof awcBankDeposit === 'function') ? `<button type="button" title="Customer paid by bank transfer? Add it to their wallet so they can order" data-uid="${esc(t.user.id)}" data-name="${esc(t.user.name || t.user.email || '')}" data-email="${esc(t.user.email || '')}" data-bal="${Number(t.user.credit_balance || 0)}" onclick="awcBankDeposit({id:this.dataset.uid,name:this.dataset.name,email:this.dataset.email,credit_balance:Number(this.dataset.bal)}, ()=>openSupportThread('${esc(threadId)}'))" style="background:rgba(255,176,32,.12);color:#ffb020;border:1px solid rgba(255,176,32,.45);border-radius:999px;padding:2px 10px;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit;"><svg class=ev-i aria-hidden=true><use href=#ev-bank></use></svg> + Bank payment</button>` : ''}
+              ${(currentUser?.role === 'admin' && t.user?.id && Number(t.user?.credit_balance || 0) > 0 && typeof awcRemoveCredit === 'function') ? `<button type="button" title="Credited by mistake? Take some or all of it back so it can't be spent" data-uid="${esc(t.user.id)}" data-name="${esc(t.user.name || t.user.email || '')}" onclick="awcRemoveCredit({id:this.dataset.uid,name:this.dataset.name}, ()=>openSupportThread('${esc(threadId)}'), '${esc(threadId)}')" style="background:rgba(255,107,107,.12);color:#ff6b6b;border:1px solid rgba(255,107,107,.45);border-radius:999px;padding:2px 10px;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit;">− Remove credit</button>` : ''}
               <span class="sup-since" style="color:#93a3ba;">${(t.user?.wallet_balance || 0) > 0 ? `Earnings ${fmtKES(t.user.wallet_balance)} · ` : ''}Client since ${t.user?.member_since ? new Date(t.user.member_since).toLocaleDateString('en-KE',{month:'short',year:'numeric'}) : '—'}</span>
             </div>
           </div>
@@ -4219,8 +4220,16 @@ async function adminUpdateThreadStatus(status) {
 /* ══════════════════════════════════════════════════════════════ */
 
 // ── Admin: open/find a support thread for a specific customer ─────────────
-async function adminMessageCustomer(userId, userEmail) {
+// opts (optional): { label, prefill, type }
+//   label   — name shown in toasts / the "no chat yet" prompt (defaults to email)
+//   prefill — text put in the reply box (or the first-message box) ready to edit & send
+//   type    — thread type for a brand-new chat: 'other' (default when prefill given) | 'wrong_order' | 'delay'
+let _adminMsgTarget = null;
+async function adminMessageCustomer(userId, userEmail, opts) {
+  opts = opts || {};
   if (!userId && !userEmail) { toast('No user info for this order', 'error'); return; }
+  const who = opts.label || userEmail || 'this customer';
+  _adminMsgTarget = { userId, userEmail, who };
 
   // Switch to Support tab (land on a conversation tab, not the Reorders list)
   if (typeof _sb !== 'undefined' && _sb.tab === 'reorders') _sb.tab = 'inbox';
@@ -4247,7 +4256,15 @@ async function adminMessageCustomer(userId, userEmail) {
       // Switches to whichever tab (Inbox / Follow-up / Automatic / Done) the thread lives in, then opens it
       if (typeof sbFocusThread === 'function') await sbFocusThread(best.id);
       else await openSupportThread(best.id);
-      toast(`Opened thread for ${userEmail}`, 'success');
+      if (opts.prefill) {
+        const input = document.getElementById('adminReplyInput');
+        if (input && !input.value.trim()) {
+          input.value = opts.prefill;
+          input.style.height = '44px'; input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+          input.focus();
+        }
+      }
+      toast(`Opened chat with ${who}`, 'success');
     } else {
       // No existing thread — show prompt for admin to initiate one
       const pane = document.getElementById('supportChatPane');
@@ -4255,14 +4272,15 @@ async function adminMessageCustomer(userId, userEmail) {
         pane.innerHTML = `
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;">
             <div style="font-size:36px;"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg></div>
-            <div style="font-size:14px;font-weight:700;color:var(--white);">No support chat yet with<br><span style="color:var(--green);">${userEmail}</span></div>
+            <div style="font-size:14px;font-weight:700;color:var(--white);">No support chat yet with<br><span style="color:var(--green);">${esc(who)}</span></div>
             <div style="font-size:13px;color:var(--muted);max-width:340px;">Send a message to start their support chat. They'll see it in Support Chat; every later message goes into the same conversation.</div>
             <select id="adminInitiateType" style="background:var(--card);border:1px solid var(--border);color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;outline:none;cursor:pointer;margin-top:4px;">
-              <option value="wrong_order">Wrong Order</option>
-              <option value="delay">Delay / Late Delivery</option>
+              <option value="other" ${(opts.type || (opts.prefill ? 'other' : '')) === 'other' ? 'selected' : ''}>General message</option>
+              <option value="wrong_order" ${(opts.type || (opts.prefill ? 'other' : 'wrong_order')) === 'wrong_order' ? 'selected' : ''}>Wrong Order</option>
+              <option value="delay" ${opts.type === 'delay' ? 'selected' : ''}>Delay / Late Delivery</option>
             </select>
-            <textarea id="adminInitiateMsg" placeholder="Type your opening message to the customer…" style="width:100%;max-width:400px;min-height:80px;background:var(--card);border:1px solid rgba(61,212,74,.2);border-radius:10px;padding:10px 14px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;outline:none;resize:vertical;"></textarea>
-            <button onclick="adminDoInitiateThread('${userEmail}')" style="padding:10px 28px;background:linear-gradient(135deg,#3dd44a,#28a035);border:none;border-radius:10px;color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">Send Message</button>
+            <textarea id="adminInitiateMsg" placeholder="Type your opening message to the customer…" style="width:100%;max-width:400px;min-height:${opts.prefill ? 150 : 80}px;background:var(--card);border:1px solid rgba(61,212,74,.2);border-radius:10px;padding:10px 14px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;outline:none;resize:vertical;">${esc(opts.prefill || '')}</textarea>
+            <button onclick="adminDoInitiateThread()" style="padding:10px 28px;background:linear-gradient(135deg,#3dd44a,#28a035);border:none;border-radius:10px;color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">Send Message</button>
           </div>`;
       }
     }
@@ -4273,15 +4291,16 @@ async function adminMessageCustomer(userId, userEmail) {
 }
 
 async function adminDoInitiateThread(userEmail) {
+  const target = _adminMsgTarget || { userEmail, who: userEmail };
   const type = document.getElementById('adminInitiateType')?.value || 'wrong_order';
   const body = document.getElementById('adminInitiateMsg')?.value?.trim();
   if (!body) { toast('Please type a message first', 'error'); return; }
   try {
     const thread = await api('/support/admin/threads/initiate', {
       method: 'POST',
-      body: JSON.stringify({ user_email: userEmail, type, body })
+      body: JSON.stringify({ user_id: target.userId || undefined, user_email: target.userEmail || undefined, type, body })
     });
-    toast(`Message sent to ${userEmail} ✓`, 'success');
+    toast(`Message sent to ${target.who || target.userEmail} ✓`, 'success');
     await loadAdminSupport();
     await openSupportThread(thread.id);
   } catch(e) {

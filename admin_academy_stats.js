@@ -924,7 +924,7 @@ async function adminLoadAcademyTransactions(reset) {
           ? `<span title="Click to copy" style="cursor:pointer;font-family:monospace;font-weight:700;color:var(--green);" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(t.mpesa_receipt)}').then(()=>toast('Receipt copied','success'))">${esc(t.mpesa_receipt)}</span>`
           : '<span style="color:var(--muted);">—</span>'}</td>
         <td>${badge(t.status)}</td>
-        <td><a class="action-btn" href="https://wa.me/${esc(waDigits(t.phone))}?text=${encodeURIComponent(`Hi ${String(t.name || '').split(' ')[0] || 'there'}, this is the EndaViral Creator Academy team regarding your "${t.module_title}" purchase.`)}" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</a></td>
+        <td>${t.user_id ? `<button class="action-btn" style="white-space:nowrap;" title="Open this customer's chat in the Support inbox" onclick='adminMessageCustomer(${JSON.stringify(t.user_id).replace(/'/g,"&#39;")}, ${JSON.stringify(t.email || "").replace(/'/g,"&#39;")}, ${JSON.stringify({ label: t.name, type: "other", prefill: `Hi ${String(t.name || "").split(" ")[0] || "there"}, this is the EndaViral Creator Academy team about your "${t.module_title}" ${t.status === "success" ? "purchase" : "payment attempt"}.` }).replace(/'/g,"&#39;")})'><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Message</button>` : ''}</td>
       </tr>`).join('')}</tbody>
   </table></div>
   ${pages > 1 ? `<div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;font-size:13px;">
