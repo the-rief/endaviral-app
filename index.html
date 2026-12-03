@@ -1231,6 +1231,8 @@ tbody td{padding:13px 16px;font-size:14px;}
 .svc-organic-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:#5eead4;color:#062a24;white-space:nowrap;flex-shrink:0;}
 
 .svc-name{font-size:13.5px;font-weight:600;line-height:1.4;flex:1;}
+.svc-id{display:inline-flex;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;letter-spacing:.2px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px;cursor:copy;}
+.svc-id:hover{color:var(--green);border-color:rgba(61,212,74,.4);}
 .svc-subcat{font-size:11px;color:var(--muted);padding:2px 0;}
 .svc-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);}
 .svc-price-block{display:flex;flex-direction:column;gap:1px;}
@@ -5104,7 +5106,7 @@ function _recCardHTML(s) {
   const svcJson = JSON.stringify(s).replace(/"/g, '&quot;');
   return `<div class="svc-card rec-card" data-svc="${svcJson}" onclick="recOpen(event,'card')">
     <div class="rec-kicker"><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg> ENDAVIRAL RECOMMENDS${SUBCATS[s._subcatKey] ? ' · ' + _subcatLabelFor(s._subcatKey, s._platKey).replace(/^\S+\s/, '').toUpperCase() : ''}</div>
-    <div class="svc-name">${tierDotHTML(tier)}${name}</div>
+    <div class="svc-name">${svcIdChip(s)}${tierDotHTML(tier)}${name}</div>
     <div class="svc-feature-badges"><span class="svc-feature-badge refill"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refill</span>${tierHTML}${svcFlagBadges(s)}${svcIsOrganic(s) ? SVC_ORGANIC_BADGE : ''}</div>
     <div class="rec-why">Backed by free refills for results that last.</div>
     <div class="svc-meta">
@@ -5112,6 +5114,16 @@ function _recCardHTML(s) {
       <button class="rec-btn" type="button">Order →</button>
     </div>
   </div>`;
+}
+
+// Service ID chip (#2699) before the service name. Staff only (admins and
+// CCR agents) — it's the supplier's catalogue number, so customers don't see
+// it. To show it to everyone, make _svcIdVisible() return true. Click = copy.
+function _svcIdVisible() { return currentUser?.role === 'admin' || !!currentUser?.is_ccr_agent; }
+function svcIdChip(s) {
+  const id = s && (s.service ?? s.service_id);
+  if (!id || !_svcIdVisible()) return '';
+  return `<span class="svc-id" title="Service ID — click to copy" onclick="event.stopPropagation();navigator.clipboard.writeText('${String(id).replace(/[^0-9A-Za-z_-]/g,'')}').then(()=>toast('Service ID ${String(id).replace(/[^0-9A-Za-z_-]/g,'')} copied','success'))">#${String(id).replace(/[^0-9A-Za-z_-]/g,'')}</span>`;
 }
 
 function svcFlagBadges(s) {
@@ -5161,7 +5173,7 @@ function renderServices(list, recs = []) {
     const _isRec = recIds.has(String(s.service));
     return `<div class="svc-card${isOrganic ? ' organic-card' : ''}" ${_isRec ? `data-svc="${svcJson}" onclick="recOpen(event,'list')"` : `onclick="openOrderModal(${svcJson})"`}>
       <div class="svc-card-top">${platformTag(s)}${isOrganic ? SVC_ORGANIC_BADGE : rankBadge}</div>
-      <div class="svc-name">${tierDotHTML(svcTierFor(s))}${name}</div>
+      <div class="svc-name">${svcIdChip(s)}${tierDotHTML(svcTierFor(s))}${name}</div>
       ${subcatLabel}
       ${featureBadges}
       <div class="svc-meta">
@@ -5183,7 +5195,7 @@ function openOrderModal(svc) {
   currentSvc = svc;
   const name = svc.name || svc.service_name || '';
   document.getElementById('omTitle').textContent = 'PLACE ORDER';
-  document.getElementById('omSub').textContent = name;
+  document.getElementById('omSub').textContent = (_svcIdVisible() && svc.service ? `#${svc.service} · ` : '') + name;
   document.getElementById('omLink').value = '';
   const linkGuide = getLinkGuidance(svc);
   document.getElementById('omLink').placeholder = linkGuide.placeholder;

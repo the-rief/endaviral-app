@@ -290,9 +290,10 @@ function renderAdminServices() {
           <td style="color:${rateColor};font-family:'Montserrat',sans-serif;font-size:16px;">${fmtKES(rate)}</td>
           <td style="${parseInt(s.min||0) > minQtyLimit ? 'color:var(--orange);font-weight:700;' : ''}">${parseInt(s.min||0).toLocaleString()}</td>
           <td>${parseInt(s.max||0).toLocaleString()}</td>
-          <td><span style="font-size:11px;padding:3px 8px;border-radius:6px;background:${isActive ? 'rgba(61,212,74,.12)' : 'rgba(229,57,53,.1)'};color:${isActive ? 'var(--green)' : 'var(--red)'};">${isActive ? 'Shown' : 'Hidden'}</span></td>
+          <td><span style="font-size:11px;padding:3px 8px;border-radius:6px;background:${isActive ? 'rgba(61,212,74,.12)' : 'rgba(229,57,53,.1)'};color:${isActive ? 'var(--green)' : 'var(--red)'};">${isActive ? 'Shown' : 'Hidden'}${s.admin_override === 'hidden' || s.admin_override === 'shown' ? ' · by you' : ''}</span></td>
           <td><div style="display:flex;gap:6px;">
             <button class="action-btn" onclick="toggleSvcVisibility('${svcId}','${isActive}')">${isActive ? 'Hide' : 'Show'}</button>
+            ${s.admin_override === 'hidden' || s.admin_override === 'shown' ? `<button class="action-btn" title="Let the sync filters decide again" onclick="resetSvcVisibility('${svcId}')">Auto</button>` : ''}
             <button class="action-btn danger" onclick="deleteSvc('${svcId}')"><svg class=ev-i aria-hidden=true><use href=#ev-trash></use></svg> Del</button>
           </div></td>
         </tr>`;
@@ -3016,24 +3017,25 @@ async function toggleSvcVisibility(svcId, currentlyActive) {
   const isActive = currentlyActive === 'true';
   try {
     await api(`/admin/services/${svcId}/toggle`, { method:'POST', body:JSON.stringify({is_active: !isActive}) });
-    toast(isActive ? 'Service hidden from users' : 'Service now visible to users', 'success');
-    loadAdminServices(); loadServices(true);
-  } catch(e) {
-    // Backend endpoint may not exist yet — update locally for now
-    toast('Visibility toggled (refresh to confirm)', 'success');
-    loadAdminServices(); loadServices(true);
-  }
+    toast(isActive ? 'Hidden from users. It stays hidden after every sync.' : 'Visible to users. It stays visible after every sync.', 'success');
+  } catch(e) { toast(e.message || 'Could not change visibility', 'error'); }
+  loadAdminServices(); loadServices(true);
+}
+
+async function resetSvcVisibility(svcId) {
+  try {
+    await api(`/admin/services/${svcId}/reset`, { method:'POST' });
+    toast('Back to automatic: the next sync decides with your filters.', 'success');
+  } catch(e) { toast(e.message || 'Could not reset', 'error'); }
+  loadAdminServices(); loadServices(true);
 }
 
 async function deleteSvc(svcId) {
-  if (!confirm('Delete this service? Users will no longer see it. You can re-sync to restore it.')) return;
+  if (!confirm('Delete this service? Users will no longer see it, and syncs will not bring it back.')) return;
   try {
     await api(`/admin/services/${svcId}`, { method:'DELETE' });
     toast('Service deleted', 'success');
-  } catch(e) {
-    // Soft-hide if hard delete not supported
-    toast('Service removed from view', 'success');
-  }
+  } catch(e) { toast(e.message || 'Could not delete service', 'error'); }
   loadAdminServices(); loadServices(true);
 }
 
