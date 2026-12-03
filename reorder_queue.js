@@ -267,7 +267,7 @@ function rqRow(t) {
     <div>${selectable ? `<input type="checkbox" ${_rqSel.has(t.id) ? 'checked' : ''} onchange="rqToggleSel('${t.id}', this.checked)"/>` : ''}</div>
     <div style="min-width:0;cursor:pointer;" onclick="rqToggleOpen('${t.id}')" title="${esc(t.service_name || '')}">
       <div class="rq-c1">${isOpen ? '▾' : '▸'} ${esc(t.service_name || 'Order')}</div>
-      <div class="rq-c2">${badge(r.label, r.color)}#${esc(t.order_id.slice(0, 8))} · ${esc(qty)}</div>
+      <div class="rq-c2">${badge(r.label, r.color)}#${esc(t.order_id.slice(0, 8))} · ${esc(qty)}${t.provider_service_id != null ? ` · svc #${esc(String(t.provider_service_id))}` : ''}</div>
     </div>
     <div style="min-width:0;">
       <div class="rq-c1">${esc(t.user.name || '—')}</div>
@@ -299,6 +299,7 @@ function rqDetail(t) {
     ${kv('Amount paid', t.is_free ? 'Free order' : _rqKes(t.charge, 2) + (t.reason === 'partial' ? ` (owed: ${_rqKes(t.owed_kes, 2)})` : ''))}
     ${kv('M-Pesa', t.mpesa_receipt ? esc(t.mpesa_receipt) : (t.paid_via_mpesa ? 'paid (receipt pending)' : 'no payment on order'))}
     ${kv('Provider order', esc(t.provider_order_id || ''))}
+    ${kv('Service ID', t.provider_service_id != null ? '#' + esc(String(t.provider_service_id)) : '')}
     ${kv('Order status', esc(t.order_status || ''))}
     ${kv('Flagged', esc(t.flagged_on))}
     ${kv('Contacted', contact)}

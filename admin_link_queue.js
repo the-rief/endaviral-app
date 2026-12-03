@@ -175,6 +175,7 @@ function _lqRow(it) {
       <div style="font-size:11px;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(it.service_name || '')}">${esc(it.service_name || '—')}</div>
       <div style="font-size:11px;color:var(--muted);">${it.quantity ? Number(it.quantity).toLocaleString() : '—'} · <span style="color:var(--green);">${fmtKES(it.charge)}</span></div>
       ${it.provider_order_id ? `<div style="font-size:10px;color:var(--muted);">panel #${esc(it.provider_order_id)}</div>` : ''}
+      ${it.provider_service_id != null ? `<div style="font-size:10px;color:var(--muted);">service #${esc(String(it.provider_service_id))}</div>` : ''}
     </td>
     <td style="font-size:12px;"><div style="font-weight:600;">${email}</div>${it.user_name ? `<div style="font-size:11px;color:var(--muted);">${esc(it.user_name)}</div>` : ''}${it.phone ? `<div style="font-size:11px;color:var(--muted);"><svg class=ev-i aria-hidden=true><use href=#ev-phone-call></use></svg> ${esc(it.phone)}</div>` : ''}</td>
     <td style="max-width:180px;">${link}${pos}</td>

@@ -176,7 +176,7 @@ async function loadAdminOrders() {
             ${userName && userName !== '—' ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${userName}</div>` : ''}
             ${phoneDisplay}
           </td>
-          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;">${svcName}${o.from_upsell
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;">${svcName}${o.provider_service_id != null ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;">Service ID: #${esc(String(o.provider_service_id))}</div>` : ''}${o.from_upsell
             ? `<div style="margin-top:3px;"><span title="${o.upsell_how === 'suggested' ? 'Ordered the suggested service' : 'Came from a suggestion, picked another service'} · from ${o.upsell_source === 'after_order' ? 'order-placed screen' : 'dashboard'}" style="font-size:10px;font-weight:700;color:#3dd44a;background:rgba(61,212,74,.12);border:1px solid rgba(61,212,74,.3);border-radius:6px;padding:1px 6px;"><svg class=ev-i aria-hidden=true><use href=#ev-bulb></use></svg> Suggested${o.upsell_how === 'other_service' ? ' · other svc' : ''}</span></div>` : ''}</td>
           <td style="max-width:160px;" onclick="event.stopPropagation();">${linkDisplay}</td>
           <td>${parseInt(o.quantity||0).toLocaleString()}</td>
@@ -3483,6 +3483,7 @@ function _supOrderPanelCard(o) {
   return `<button onclick="openOrderDetailModal('${id}')" title="Open full order details" style="text-align:left;background:#111a2c;border:1px solid ${live ? '#2b6a3a' : '#1e2a40'};border-radius:12px;padding:12px;color:#e8eef7;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:100%;">
     <span style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:12.5px;">#${esc(String(o.id || '').slice(0, 8))}</b>${_supStatusPill(o.status)}</span>
     <span style="font-size:12px;color:#d4deeb;">${esc(o.service_name || '—')} · ×${qty.toLocaleString()}</span>
+    ${o.provider_service_id != null ? `<span style="font-size:11px;color:#93a3ba;">Service ID #${esc(String(o.provider_service_id))}${o.provider_order_id ? ` · Provider #${esc(o.provider_order_id)}` : ''}</span>` : ''}
     ${pct != null && live ? `<span style="height:6px;border-radius:3px;background:#1e2a40;overflow:hidden;display:block;"><span style="display:block;width:${pct}%;height:6px;background:#3dd44a;"></span></span>` : ''}
     <span style="font-size:11px;color:#93a3ba;">${delivered != null && live ? `${delivered.toLocaleString()} of ${qty.toLocaleString()} delivered · ` : ''}KES ${Number(o.charge || 0).toFixed(0)}${o.mpesa_receipt ? ` · M-Pesa ${esc(o.mpesa_receipt)}` : ''}</span>
     ${typeof reorderedTag === 'function' ? reorderedTag(o) : ''}
@@ -3491,7 +3492,7 @@ function _supOrderPanelCard(o) {
 function _supOrderPanelRow(o) {
   const id = esc(o.id || '');
   return `<button onclick="openOrderDetailModal('${id}')" title="Open full order details" style="text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-bottom:1px solid #16213a;padding:9px 0;color:#e8eef7;font-family:inherit;cursor:pointer;">
-    <span style="display:flex;flex-direction:column;gap:2px;min-width:0;"><b style="font-size:12px;">#${esc(String(o.id || '').slice(0, 8))}</b><span style="font-size:11px;color:#93a3ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">${esc(o.service_name || '—')} · ×${Number(o.quantity || 0).toLocaleString()}</span>${typeof reorderedTag === 'function' ? reorderedTag(o) : ''}</span>
+    <span style="display:flex;flex-direction:column;gap:2px;min-width:0;"><b style="font-size:12px;">#${esc(String(o.id || '').slice(0, 8))}</b><span style="font-size:11px;color:#93a3ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">${esc(o.service_name || '—')} · ×${Number(o.quantity || 0).toLocaleString()}</span>${o.provider_service_id != null ? `<span style="font-size:10.5px;color:#93a3ba;">Service ID #${esc(String(o.provider_service_id))}</span>` : ''}${typeof reorderedTag === 'function' ? reorderedTag(o) : ''}</span>
     ${_supStatusPill(o.status)}
   </button>`;
 }
@@ -3534,6 +3535,7 @@ function _supOrderCard(o, opts) {
     <div style="color:var(--muted);margin-top:2px;">×${Number(o.quantity || 0).toLocaleString()} · KES ${Number(o.charge || 0).toFixed(0)}${o.created_at ? ' · ' + esc(new Date(o.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })) : ''}</div>
     ${o.mpesa_receipt ? `<div style="color:var(--muted);margin-top:2px;">M-Pesa: <span style="font-family:monospace;color:var(--green);">${esc(o.mpesa_receipt)}</span></div>` : ''}
     ${o.provider_order_id ? `<div style="color:var(--muted);margin-top:2px;">Provider #${esc(o.provider_order_id)}</div>` : ''}
+    ${o.provider_service_id != null ? `<div style="color:var(--muted);margin-top:2px;">Service ID #${esc(String(o.provider_service_id))}</div>` : ''}
     ${o.matched_by ? `<div style="color:#7fd88a;margin-top:2px;font-size:10px;">matched by ${esc(o.matched_by)}</div>` : ''}
     ${opts.other ? `<div style="color:#ffb347;margin-top:2px;font-size:10.5px;"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> Belongs to ${esc(o.user_email || 'another customer')}</div>` : ''}
     ${typeof reorderedTag === 'function' ? reorderedTag(o) : ''}
@@ -3713,6 +3715,7 @@ function openOrderDetailModal(orderId) {
       ${reorderedBanner(o)}
       ${row('Order ID', `#${shortId} <button onclick="navigator.clipboard.writeText('${fullId}').then(()=>toast('Order ID copied!','success'))" title="Copy full Order ID" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;padding:0 2px;">⎘</button>`)}
       ${o.provider_order_id ? row('Provider Order ID', `#${esc(o.provider_order_id)}`) : ''}
+      ${o.provider_service_id != null ? row('Service ID', `#${esc(String(o.provider_service_id))} <button onclick="navigator.clipboard.writeText('${esc(String(o.provider_service_id))}').then(()=>toast('Service ID copied!','success'))" title="Copy Service ID" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;padding:0 2px;">⎘</button>`) : ''}
       ${o.mpesa_receipt ? row('M-Pesa Ref', `<span style="font-family:monospace;">${esc(o.mpesa_receipt)}</span> <button onclick="navigator.clipboard.writeText('${esc(o.mpesa_receipt)}').then(()=>toast('M-Pesa ref copied!','success'))" title="Copy M-Pesa reference" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;padding:0 2px;">⎘</button>`) : ''}
       ${row('Quantity', o.quantity != null ? parseInt(o.quantity).toLocaleString() : null)}
       ${startRemains ? row('Start / Remains', startRemains) : ''}
@@ -3856,7 +3859,7 @@ function _odmServiceBlock(i) {
     <div id="odmReSvcState" style="font-size:12px;margin-bottom:6px;">${gone
       ? `<span style="color:#ff8a80;font-weight:700;"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> ${esc(i.service_reason || 'Service unavailable')}</span> <span style="color:var(--muted);">— pick a similar service below.</span>`
       : ''}</div>
-    ${card('orig', !gone, gone, `Same service<br><span style="color:var(--muted);font-size:11.5px;">${esc(i.service_name || '')}</span>`)}
+    ${card('orig', !gone, gone, `Same service<br><span style="color:var(--muted);font-size:11.5px;">${esc(i.service_name || '')}${i.provider_service_id != null ? ` · #${esc(String(i.provider_service_id))}` : ''}</span>`)}
     ${card('alt', gone, false, `A similar service <span style="color:var(--muted);font-size:11.5px;">— same link${i.client_rate_kes ? `, client paid KES ${Number(i.client_rate_kes).toLocaleString(undefined, { maximumFractionDigits: 2 })}/1k` : ''}</span>
       ${alts.length ? '' : '<br><span style="color:#ffb74d;font-size:11.5px;">No close match fits the amount paid — use “Choose another service…”</span>'}`)}
     <div id="odmReAltWrap" style="display:${gone ? 'block' : 'none'};margin:4px 0 10px 4px;">
@@ -5303,3 +5306,105 @@ async function saleEndNow() {
   } catch (e) { toast(e.message, 'error'); }
   saleLoad();
 }
+
+// ─── Swipe right on a message to reply (WhatsApp-style) ─────────────────────
+// An extra way to reply alongside the "Reply" link: drag a message to the right,
+// a ↩ icon fades in, and letting go past the threshold quotes that message —
+// exactly like tapping Reply. Works in the staff support inbox (#adminMsgArea)
+// and the customer's ticket chat (#ttMessages). Vertical scrolling is untouched:
+// the gesture only takes over once the finger is clearly moving sideways.
+(function installSwipeToReply() {
+  const AREAS = [
+    { area: '#adminMsgArea', msg: '.sup-msg[data-msg-id]', reply: (id) => supportReplyTo(id) },
+    { area: '#ttMessages',   msg: '.tt-msg[data-msg-id]',  reply: (id) => ticketReplyTo(id) },
+  ];
+  const TRIGGER = 58;   // px the bubble must travel to count as a reply
+  const MAX     = 90;   // how far it can be dragged (with resistance past TRIGGER)
+  const EDGE    = 20;   // touches starting this close to the left edge are the OS back-swipe
+  const ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  let s = null;         // the gesture in progress
+
+  function hitTest(target) {
+    if (!target || !target.closest) return null;
+    for (const a of AREAS) {
+      const el = target.closest(a.msg);
+      const areaEl = el && el.closest(a.area);
+      if (el && areaEl && el.dataset.msgId) return { el, areaEl, a };
+    }
+    return null;
+  }
+
+  function suppressNextClick() {
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', stop, true);
+    setTimeout(() => document.removeEventListener('click', stop, true), 400);
+  }
+
+  function finish(commit) {
+    const g = s; s = null;
+    if (!g || g.lock !== 'x') return;
+    const { el, icon, armed, a } = g;
+    el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+    el.style.transform = 'translateX(0)';
+    if (icon) { icon.style.transition = 'opacity .18s'; icon.style.opacity = '0'; }
+    setTimeout(() => {
+      el.style.transition = ''; el.style.transform = ''; el.style.willChange = '';
+      if (icon && icon.parentNode) icon.remove();
+    }, 240);
+    suppressNextClick();
+    if (commit && armed) a.reply(el.dataset.msgId);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (s) finish(false);
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (t.clientX < EDGE) return;
+    const hit = hitTest(e.target);
+    if (!hit) return;
+    s = { ...hit, x0: t.clientX, y0: t.clientY, lock: null, armed: false, icon: null };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!s) return;
+    if (e.touches.length !== 1) { finish(false); return; }
+    const t = e.touches[0];
+    const dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+    if (!s.lock) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      // Only a clearly sideways, rightward drag becomes a swipe; anything else is a scroll.
+      if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        s.lock = 'x';
+        s.x0 += 10;   // discount the dead zone so the bubble doesn't jump, but keep a fast flick's travel
+        // the selection a long-ish press may have started would follow the finger
+        try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+        s.areaEl.style.overflowX = 'hidden';   // the moved bubble must not make the list scroll sideways
+        if (getComputedStyle(s.el).position === 'static') s.el.style.position = 'relative';
+        s.el.style.willChange = 'transform';
+        const icon = document.createElement('div');
+        icon.className = 'ev-swipe-reply-icon';
+        icon.innerHTML = ICON;
+        icon.style.cssText = 'position:absolute;left:-38px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(61,212,74,.16);color:#7fe08b;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);pointer-events:none;';
+        s.el.appendChild(icon);
+        s.icon = icon;
+      } else {
+        s = null;
+        return;
+      }
+    }
+    e.preventDefault();   // we own this gesture now: no scrolling, no page back-swipe
+    const pull = Math.max(0, t.clientX - s.x0);
+    const shown = Math.min(MAX, pull <= TRIGGER ? pull : TRIGGER + (pull - TRIGGER) * 0.35);
+    s.el.style.transform = `translateX(${shown}px)`;
+    const p = Math.min(1, shown / TRIGGER);
+    s.icon.style.opacity = String(p);
+    const armed = shown >= TRIGGER;
+    s.icon.style.transform = `scale(${armed ? 1.08 : 0.6 + 0.4 * p})`;
+    s.icon.style.background = armed ? 'rgba(61,212,74,.32)' : 'rgba(61,212,74,.16)';
+    if (armed && !s.armed && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+    s.armed = armed;
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => finish(true), { passive: true });
+  document.addEventListener('touchcancel', () => finish(false), { passive: true });
+})();
