@@ -857,12 +857,12 @@ async function adminLoadAcademyTransactions(reset) {
     const sel = "background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;";
     container.innerHTML = `
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-        <select id="acTxStatus" onchange="adminLoadAcademyTransactions(true)" style="${sel}">
-          <option value="success">Paid</option>
-          <option value="all">All attempts</option>
-          <option value="pending">Pending</option>
-          <option value="failed">Failed</option>
-          <option value="cancelled">Cancelled</option>
+        <select id="acTxStatus" onchange="adminLoadAcademyTransactions(true)" style="${sel}" title="Paid only, or every M-Pesa attempt (incl. failed / cancelled / pending)">
+          <option value="success">Paid only</option>
+          <option value="all">All payment attempts</option>
+          <option value="failed">Failed only</option>
+          <option value="cancelled">Cancelled only</option>
+          <option value="pending">Pending only</option>
         </select>
         <input id="acTxSearch" type="search" placeholder="Search receipt, phone, name or email…"
           onkeydown="if(event.key==='Enter')adminLoadAcademyTransactions(true)"
@@ -894,7 +894,7 @@ async function adminLoadAcademyTransactions(reset) {
       <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">${label}</div>
       <div style="font-size:20px;font-weight:700;margin-top:4px;">${val}</div></div>`;
   document.getElementById('acTxSummary').innerHTML =
-    card('Transactions', data.total) + card('Total amount', fmtKES(data.revenue_kes));
+    card('Transactions', data.total) + card(document.getElementById('acTxStatus').value === 'success' ? 'Total amount' : 'Amount attempted', fmtKES(data.revenue_kes));
 
   const items = data.items || [];
   if (!items.length) {

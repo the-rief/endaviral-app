@@ -5061,18 +5061,36 @@ async function lookupCustomer() {
   }
 }
 
+// /services returns the public shape (service, rate, min, max); older code
+// read rate_kes / min_qty / max_qty, which come back undefined → KES 0/1k.
+const _acoRate = s => parseFloat(s.rate ?? s.rate_kes ?? 0);
+const _acoMin  = s => s.min ?? s.min_qty;
+const _acoMax  = s => s.max ?? s.max_qty;
+const _acoNum  = s => s.service ?? s.provider_service_id;
+
 function renderAcoServices(filter = '') {
   const el = document.getElementById('acoSvcList');
   if (!el) return;
-  const svcs = _acoAllSvcs.filter(s =>
-    !filter || s.name.toLowerCase().includes(filter.toLowerCase())
+  const q = String(filter || '').trim().toLowerCase().replace(/^#/, '');
+  // Match the service number (e.g. 2699), the internal ID, the name or the category.
+  let svcs = !q ? _acoAllSvcs : _acoAllSvcs.filter(s =>
+    String(_acoNum(s) ?? '').includes(q) ||
+    String(s.id || '').toLowerCase().startsWith(q) ||
+    String(s.name || '').toLowerCase().includes(q) ||
+    String(s.category || '').toLowerCase().includes(q)
   );
-  if (!svcs.length) { el.innerHTML = '<div style="padding:14px;color:var(--muted);font-size:13px;">No services found.</div>'; return; }
+  // An exact service-number match goes to the top.
+  if (q) svcs = svcs.slice().sort((a, b) =>
+    (String(_acoNum(b)) === q) - (String(_acoNum(a)) === q));
+  if (!svcs.length) {
+    el.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:13px;">No services found${/^\d+$/.test(q) ? ` with ID ${esc(q)}. It may be hidden or inactive. Check Catalogue → Services.` : '.'}</div>`;
+    return;
+  }
   el.innerHTML = svcs.map(s => `
     <div class="aco-svc-row${_acoSvc && _acoSvc.id === s.id ? ' selected' : ''}"
          onclick="selectAcoService(${JSON.stringify(s).replace(/"/g,'&quot;')})">
-      <span class="aco-svc-name">${esc(s.name)}</span>
-      <span class="aco-svc-rate">KES ${parseFloat(s.rate_kes||0).toFixed(0)}/1k</span>
+      <span class="aco-svc-name"><span style="color:var(--muted);font-family:monospace;margin-right:6px;">#${esc(String(_acoNum(s) ?? ''))}</span>${esc(s.name)}</span>
+      <span class="aco-svc-rate">KES ${_acoRate(s).toFixed(0)}/1k</span>
     </div>`).join('');
 }
 
@@ -5084,7 +5102,7 @@ function selectAcoService(svc) {
   _acoSvc = svc;
   document.getElementById('acoSelectedSvc').style.display = 'block';
   document.getElementById('acoSelectedSvc').innerHTML =
-    `✅ <strong>${svc.name}</strong> · KES ${parseFloat(svc.rate_kes||0).toFixed(0)}/1k · Min: ${svc.min_qty} Max: ${svc.max_qty}`;
+    `✅ <strong>#${esc(String(_acoNum(svc) ?? ''))} ${esc(svc.name)}</strong> · KES ${_acoRate(svc).toFixed(0)}/1k · Min: ${_acoMin(svc)} Max: ${_acoMax(svc)}`;
   document.getElementById('acoStep3').style.display = 'block';
   document.getElementById('acoStep4').style.display = 'block';
   renderAcoServices(document.getElementById('acoSvcSearch')?.value || '');
@@ -5094,7 +5112,7 @@ function selectAcoService(svc) {
 function calcAcoCost() {
   if (!_acoSvc) return;
   const qty  = parseInt(document.getElementById('acoQty')?.value || 0);
-  const cost = qty > 0 ? Math.max(1, Math.round((qty / 1000) * parseFloat(_acoSvc.rate_kes || 0) + 0.99)) : 0;
+  const cost = qty > 0 ? Math.max(1, Math.round((qty / 1000) * _acoRate(_acoSvc) + 0.99)) : 0;
   const el   = document.getElementById('acoCost');
   if (el) el.textContent = `KES ${cost}`;
 }
