@@ -648,6 +648,18 @@ function _fmtShortDate(iso) {
   } catch (e) { return iso; }
 }
 
+// Value label on top of a bar. Upright when the bar's slot is wide enough,
+// otherwise turned on its side so every bar can carry its figure without
+// labels running into each other.
+function _barValLabel(cx, yTop, text, color, slotW) {
+  const fs = 9, len = String(text).length * fs * 0.6;
+  if (len + 3 <= slotW) {
+    return `<text x="${cx.toFixed(1)}" y="${Math.max(yTop - 4, 10).toFixed(1)}" font-size="${fs}" fill="${color}" text-anchor="middle" font-weight="700">${esc(String(text))}</text>`;
+  }
+  const ty = Math.max(yTop - 3, len + 2);
+  return `<text transform="translate(${(cx + fs * 0.35).toFixed(1)},${ty.toFixed(1)}) rotate(-90)" font-size="${fs}" fill="${color}" text-anchor="start" font-weight="700">${esc(String(text))}</text>`;
+}
+
 // Combined bar + line chart: bars = count metric (left axis), line = value
 // metric (right axis, independently scaled so small/large numbers both read
 // clearly). Used for Orders (bars) + Sales KES (line) per day.
@@ -663,7 +675,7 @@ function _comboChartSvg(daily, { barColor = '#ff7043', lineColor = '#3dd44a', ba
 
   const counts = daily.map(d => d[barKey] || 0);
   const values = daily.map(d => d[valueKey] || 0);
-  const maxCount = Math.max(...counts, 1) * 1.15;
+  const maxCount = Math.max(...counts, 1) * 1.3;
   const maxValue = Math.max(...values, 1) * 1.15;
 
   const bars = daily.map((d, i) => {
@@ -671,13 +683,8 @@ function _comboChartSvg(daily, { barColor = '#ff7043', lineColor = '#3dd44a', ba
     const bh = (counts[i] / maxCount) * plotH;
     const x = cx - barW / 2;
     const y = padTop + plotH - bh;
-    // Show the count above the bar. With many days on screen at once, only
-    // label every Nth bar so the numbers don't overlap each other.
-    const labelEvery = n <= 16 ? 1 : Math.ceil(n / 16);
-    const showLabel = counts[i] > 0 && (i % labelEvery === 0 || i === n - 1);
-    const countLabel = showLabel
-      ? `<text x="${cx.toFixed(1)}" y="${Math.max(y - 4, 10).toFixed(1)}" font-size="9" fill="${barColor}" text-anchor="middle" font-weight="700">${counts[i]}</text>`
-      : '';
+    // Every bar carries its count (turned sideways when bars are narrow).
+    const countLabel = _barValLabel(cx, y, counts[i], barColor, step);
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 0).toFixed(1)}" rx="2" fill="${barColor}" opacity="0.85"><title>${esc(d.date)}: ${counts[i]} ${esc(barLabel)}</title></rect>${countLabel}`;
   }).join('');
 
@@ -718,18 +725,14 @@ function _barChartSvg(daily, { key = 'new_users', color = '#2196f3', label = 'ne
   const step = plotW / n;
   const barW = Math.max(2, Math.min(26, step * 0.55));
   const counts = daily.map(d => d[key] || 0);
-  const maxCount = Math.max(...counts, 1) * 1.15;
+  const maxCount = Math.max(...counts, 1) * 1.3;
 
   const bars = daily.map((d, i) => {
     const cx = padX + step * i + step / 2;
     const bh = (counts[i] / maxCount) * plotH;
     const x = cx - barW / 2;
     const y = padTop + plotH - bh;
-    const labelEvery = n <= 16 ? 1 : Math.ceil(n / 16);
-    const showLabel = counts[i] > 0 && (i % labelEvery === 0 || i === n - 1);
-    const countLabel = showLabel
-      ? `<text x="${cx.toFixed(1)}" y="${Math.max(y - 4, 10).toFixed(1)}" font-size="9" fill="${color}" text-anchor="middle" font-weight="700">${esc(String(valueFmt(counts[i])))}</text>`
-      : '';
+    const countLabel = _barValLabel(cx, y, valueFmt(counts[i]), color, step);
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(bh, 0).toFixed(1)}" rx="2" fill="${color}" opacity="0.85"><title>${esc(d.date)}: ${esc(String(valueFmt(counts[i])))} ${esc(label)}</title></rect>${countLabel}`;
   }).join('');
 

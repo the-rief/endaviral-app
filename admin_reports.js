@@ -346,6 +346,28 @@
       : `<path d="M${x},${y0}V${top + h - r}Q${x},${top + h} ${x + r},${top + h}H${x + w - r}Q${x + w},${top + h} ${x + w},${top + h - r}V${y0}Z" fill="${color}"/>`;
   }
 
+
+  // Value label on the end of a bar. Upright when there is room across the
+  // bar's slot, turned on its side when bars are packed tight; it sits just
+  // past the bar's end (above for positive values, below for negative ones)
+  // and moves inside the bar if it would run out of the chart.
+  function valLabel(cx, yEnd, y0, text, slotW) {
+    const neg = yEnd > y0 + 0.01;
+    const fs = 9.5, len = text.length * fs * 0.6;
+    const ink = '#dbe4f5';
+    if (len + 4 <= slotW) {
+      let ty = neg ? yEnd + fs + 3 : yEnd - 5;
+      if (!neg && ty - fs < 2) ty = yEnd + fs + 3;          // no room above: tuck inside
+      if (neg && ty > H - PAD_B - 2) ty = yEnd - 5;
+      return `<text x="${cx}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ink}" pointer-events="none">${esc(text)}</text>`;
+    }
+    // Rotated: reads bottom-to-top, anchored next to the bar end.
+    let ty = neg ? yEnd + 4 : yEnd - 4, anchor = neg ? 'end' : 'start';
+    if (!neg && ty - len < 2) { ty = yEnd + 4; anchor = 'end'; }
+    if (neg && ty + len > H - PAD_B - 2) { ty = yEnd - 4; anchor = 'start'; }
+    return `<text transform="translate(${cx + fs * 0.35},${ty}) rotate(-90)" text-anchor="${anchor}" font-size="${fs}" font-weight="700" fill="${ink}" pointer-events="none">${esc(text)}</text>`;
+  }
+
   function attachHover(el, svg, per, g, x0, step, tipFor) {
     el.innerHTML = svg + '<div class="rp-tip"></div>';
     const tip = el.querySelector('.rp-tip');
@@ -388,8 +410,8 @@
   function drawGrouped(el, per, g) {
     if (!el) return;
     if (!per.length) { el.innerHTML = '<div class="rp-soft">No data.</div>'; return; }
-    const { W, plotW, plotH } = frame(el, per.length, 18);
-    const sc = niceScale(Math.max(...per.map(p => Math.max(p.sales_kes, p.profit_kes)))), yMax = sc.max;
+    const { W, plotW, plotH } = frame(el, per.length, 30);   // room for a label on each bar of the pair
+    const sc = niceScale(Math.max(...per.map(p => Math.max(p.sales_kes, p.profit_kes))) * 1.12), yMax = sc.max;
     const step = plotW / per.length;
     const bw = Math.max(3, Math.min(26, (step - 8) / 2 - 1));
     const y = (v) => PAD_T + plotH - (v / yMax) * plotH;
@@ -400,12 +422,8 @@
       const cx = PAD_L + i * step + step / 2;
       s += bar(cx - bw - 1, y(0), y(p.sales_kes), bw, C_SALES);      // 2px gap between the pair
       s += bar(cx + 1, y(0), y(p.profit_kes), bw, C_PROFIT);
-    });
-    // Direct labels on the best and the latest period only — not on every bar.
-    const best = per.reduce((bi, p, i) => (p.profit_kes > per[bi].profit_kes ? i : bi), 0);
-    [...new Set([best, per.length - 1])].forEach(i => {
-      const p = per[i]; if (!p.sales_kes) return;
-      s += `<text x="${Math.min(Math.max(PAD_L + i * step + step / 2, PAD_L + 30), PAD_L + step * per.length - 30)}" y="${y(p.sales_kes) - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#f0f4ff">${kesShort(p.sales_kes)} / ${kesShort(p.profit_kes)}</text>`;
+      s += valLabel(cx - bw / 2 - 1, y(p.sales_kes), y(0), kesShort(p.sales_kes), step / 2);
+      s += valLabel(cx + 1 + bw / 2, y(p.profit_kes), y(0), kesShort(p.profit_kes), step / 2);
     });
     s += xLabels(per, g, PAD_L, step) + '</svg>';
     attachHover(el, s, per, g, PAD_L, step, (p) => tipHtml(p, g));
@@ -416,10 +434,10 @@
     if (!per.length) { el.innerHTML = '<div class="rp-soft">No data.</div>'; return; }
     const { W, plotW, plotH } = frame(el, per.length, 18);
     const vals = per.map(p => p.net_kes);
-    const span = Math.max(0, ...vals) - Math.min(0, ...vals);
+    const span = (Math.max(0, ...vals) - Math.min(0, ...vals)) * 1.12;
     const sc = niceScale(span || 1);
-    const hi = Math.ceil(Math.max(0, ...vals) / sc.step - 1e-9) * sc.step || sc.step;
-    const lo = Math.floor(Math.min(0, ...vals) / sc.step + 1e-9) * sc.step;
+    const hi = Math.ceil(Math.max(0, ...vals) * 1.12 / sc.step - 1e-9) * sc.step || sc.step;
+    const lo = Math.floor(Math.min(0, ...vals) * 1.12 / sc.step + 1e-9) * sc.step;
     const step = plotW / per.length;
     const bw = Math.max(3, Math.min(34, step - 8));
     const y = (v) => PAD_T + plotH - ((v - lo) / (hi - lo)) * plotH;
@@ -429,6 +447,7 @@
     per.forEach((p, i) => {
       const x = PAD_L + i * step + (step - bw) / 2;
       s += bar(x, y(0), y(p.net_kes), bw, p.net_kes < 0 ? C_NEG : C_NET);
+      s += valLabel(x + bw / 2, y(p.net_kes), y(0), kesShort(p.net_kes), step);
     });
     s += xLabels(per, g, PAD_L, step) + '</svg>';
     attachHover(el, s, per, g, PAD_L, step, (p) => `<b>${esc(label(p, g, true))}${p.partial ? ` <span>(${partTxt(p, g)})</span>` : ''}</b>
