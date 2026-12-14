@@ -2835,7 +2835,7 @@ tbody td{padding:13px 16px;font-size:14px;}
           display:flex;gap:8px;align-items:center;flex-shrink:0;">
       <button type="button" class="tt-attach-btn" onclick="ttPickShot()" aria-label="Send a screenshot" title="Send a screenshot"><svg class=ev-i aria-hidden=true><use href=#ev-paperclip></use></svg></button>
       <textarea id="ttReplyInput" rows="1"
-        placeholder="Reply here or send a screenshot"
+        placeholder="Type a message"
         style="flex:1;background:#111a2c;border:1px solid #2a3a58;
                border-radius:22px;padding:11px 16px;color:var(--white);
                font-family:'Montserrat',sans-serif;font-size:13px;outline:none;
@@ -4433,6 +4433,7 @@ async function _apiRequest(path, opts = {}) {
     }
     const err = new Error(msg);
     err.status = r.status;  // attach HTTP status so callers can detect 502 etc.
+    err.code = r.headers.get('X-Error-Code') || null;  // machine-readable reason, e.g. provider_unavailable
     throw err;
   }
   return data;
@@ -5415,8 +5416,12 @@ function omFitSlowQty() {
 // to equal batches) and the plan, or an error when slow delivery can't work.
 function omEffectiveQty(qty) {
   if (!_omSlowDays || !currentSvc || !currentSvc.dripfeed || qty <= 0) return { qty, plan: null };
-  const plan = slowPlan(qty, currentSvc.min || currentSvc.min_quantity || 1, _omSlowDays);
+  // Batches use the provider's own minimum (batch_min), exactly like the
+  // backend's drip_feed.py; "min" is the order minimum (at least 100).
+  const plan = slowPlan(qty, currentSvc.batch_min || currentSvc.min || currentSvc.min_quantity || 1, _omSlowDays);
   if (plan.error) return { qty, plan };
+  const orderMin = currentSvc.min || currentSvc.min_quantity || 100;
+  if (plan.total < orderMin) return { qty, plan: { error: `Slow delivery would make this order smaller than the minimum of ${orderMin.toLocaleString()} — order a little more` } };
   return { qty: plan.total, plan };
 }
 
@@ -5505,6 +5510,14 @@ async function placeOrder() {
     return;
   }
   if (!qty || qty < 1) { toast('Invalid quantity', 'error'); return; }
+  // Every order is at least 100 — or the service's own minimum if higher
+  // ("min" from /services, set by the backend's services/order_limits.py).
+  const _minQ = parseInt(currentSvc.min || currentSvc.min_quantity || 100);
+  if (qty < _minQ) {
+    toast(`Minimum quantity for this service is ${_minQ.toLocaleString()}. Add more.`, 'error');
+    document.getElementById('omQty').focus();
+    return;
+  }
   // Slow delivery: the order is for the equal-batch total shown on the form.
   const _slow = omEffectiveQty(qty);
   if (_slow.plan && _slow.plan.error) { toast(_slow.plan.error, 'error'); return; }
@@ -5582,14 +5595,25 @@ async function placeOrder() {
       calcOrderCost();
       return;
     }
-    const isGatewayErr = e.status === 502 || e.status === 503 || msg.includes('502') || msg.toLowerCase().includes('payment request failed') || msg.toLowerCase().includes('bad gateway') || msg.toLowerCase().includes('unreachable');
+    // Our supplier panel is down or short of balance: the order was refused
+    // BEFORE any M-Pesa prompt, so nothing was charged and it isn't a payment
+    // failure. Staff are alerted by the backend; no ticket in the customer's
+    // chat. (The message check covers a backend without X-Error-Code.)
+    const _lmsg = msg.toLowerCase();
+    const isProviderDown = (e.code && e.code.startsWith('provider_'))
+      || (e.status === 503 && (_lmsg.includes("can't confirm availability") || _lmsg.includes('temporarily unavailable')));
+    if (isProviderDown) {
+      toast((msg || 'This service is temporarily unavailable.') + ' You have not been charged.', 'error');
+      return;
+    }
+    const isGatewayErr = e.status === 502 || e.status === 503 || msg.includes('502') || _lmsg.includes('payment request failed') || _lmsg.includes('bad gateway') || _lmsg.includes('unreachable');
     if (isGatewayErr) {
       toast('M-Pesa is currently unreachable. A support ticket has been raised — admin will contact you shortly.', 'error');
     } else {
       toast((msg || 'Payment failed. Please try again or contact admin via support.'), 'error');
     }
-    // Always auto-raise a ticket on any order placement failure
-    _autoRaisePaymentTicket({ phone, link, qty, reason: (isGatewayErr ? 'STK push 502 — Nexus unreachable' : 'Order placement failed') + ' | HTTP ' + (e.status || '?') + ' | ' + msg });
+    // Auto-raise a ticket on any other order placement failure
+    _autoRaisePaymentTicket({ phone, link, qty, reason: (isGatewayErr ? 'M-Pesa request failed' : 'Order placement failed') + ' | HTTP ' + (e.status || '?') + ' | ' + msg });
   } finally {
     btn.innerHTML = evIcon('phone') + ' PAY &amp; ORDER';
     btn.classList.remove('loading');
@@ -5952,6 +5976,7 @@ function resetDeposit() {
 <script src="tnc.js"></script>
 <script src="admin.js"></script>
 <script src="support_screenshots.js"></script>
+<script src="support_voice.js"></script>
 <script src="admin_shell.js"></script>
 <script src="ccr_support.js"></script>
 <script src="reorder_alternatives.js"></script>

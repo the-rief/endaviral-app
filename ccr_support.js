@@ -170,7 +170,7 @@ const CCR_QR_DEFAULTS = [
   { id: 'd_guarantee',     category: 'Common questions', label: 'Do you guarantee results?',
     text: 'We guarantee that we deliver the service you paid for, as described. We cannot guarantee things like going viral or getting monetized, because that depends on the platform.' },
   { id: 'd_min_qty',       category: 'Common questions', label: 'Minimum quantity',
-    text: 'Each service has its own minimum quantity. When you pick a service on the New Order page, you will see the minimum. If you type less than that, it will ask you to add more.' },
+    text: 'Every order is at least 100. Some services need more than that — when you pick a service on the New Order page, you will see its minimum. If you type less, it will ask you to add more.' },
   { id: 'd_which_service', category: 'Common questions', label: 'Which service should I pick?',
     text: 'Tell me the platform and what you want (followers, likes, views, comments). Cheaper services are faster but can drop, and higher-priced ones last longer. I will recommend one for you.' },
   { id: 'd_receipt',       category: 'Common questions', label: 'Where is my M-Pesa receipt',

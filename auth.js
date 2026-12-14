@@ -302,6 +302,9 @@ async function startEventStream() {
         if (typeof _refreshOpenTicketThread === 'function' && evt.thread_id) {
           _refreshOpenTicketThread(evt.thread_id);
         }
+      } else if (evt.type === 'voice_played') {
+        // The other side played a support voice note → blue "played" mic (support_voice.js).
+        if (typeof evVoiceOnPlayed === 'function') evVoiceOnPlayed(evt);
       } else if (evt.type === 'broadcast' || evt.type === 'broadcast_removed') {
         // Admin → everyone message: big pop-up + chat refresh (broadcasts.js).
         if (typeof bcOnEvent === 'function') bcOnEvent(evt);

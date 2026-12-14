@@ -54,6 +54,8 @@
   /* ── Showing screenshots in a chat ───────────────────────────────── */
   window.evShotHtml = function (att) {
     if (!att || !att.id) return '';
+    // Staff voice notes ride on the same attachment field → support_voice.js
+    if (att.kind === 'audio') return (typeof evVoiceHtml === 'function') ? evVoiceHtml(att) : '';
     if (att.expired) {
       return `<div class="ev-shot-gone"><svg class=ev-i aria-hidden=true><use href=#ev-camera></use></svg> Screenshot deleted after 7 days</div>`;
     }

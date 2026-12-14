@@ -3246,7 +3246,7 @@ async function openSupportThread(threadId, opts) {
       const onGreen = isAdmin && !m.is_bot;
       const quote = m.reply_to_id ? supQuoteHtml(m.reply_to, 'staff', t.user, onGreen) : '';
       const shot = (m.attachment && typeof evShotHtml === 'function') ? evShotHtml(m.attachment) : '';
-      const formatted = quote + tag + shot + ((shot && ['📷 Screenshot', 'Screenshot'].includes(m.body || '')) ? '' : supLinkifyOrderRefs(safeBody.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')).replace(/\n/g,'<br>'));
+      const formatted = quote + tag + shot + ((shot && (['📷 Screenshot', 'Screenshot'].includes(m.body || '') || /^🎤 Voice note \(\d+:\d\d\)$/.test(m.body || ''))) ? '' : supLinkifyOrderRefs(safeBody.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')).replace(/\n/g,'<br>'));
       const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}) : '';
       const replyBtn = m.id ? ` · <a class="sup-reply-link" href="javascript:void(0)" onclick="supportReplyTo('${esc(m.id)}')" title="Reply to this message" style="color:#7fe08b;text-decoration:none;font-weight:700;">Reply</a>` : '';
       if (m.sender === 'user' && (m.body || '').startsWith('🚨 Automatic')) {
@@ -4634,7 +4634,7 @@ function _ttMsgHtml(m, userInitial) {
     : '';
   const shot = (m.attachment && typeof evShotHtml === 'function') ? evShotHtml(m.attachment)
     : (m._localShot ? `<div class="ev-shot" data-loaded="1"><img src="${m._localShot}" alt="Screenshot"></div>` : '');
-  const bodyText = (shot && ['📷 Screenshot', 'Screenshot'].includes(m.body || '')) ? '' : (m.body || '');
+  const bodyText = (shot && (['📷 Screenshot', 'Screenshot'].includes(m.body || '') || /^🎤 Voice note \(\d+:\d\d\)$/.test(m.body || ''))) ? '' : (m.body || '');
   const body = bodyText
     .replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
