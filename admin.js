@@ -902,9 +902,9 @@ async function loadAdminCommandCenter(force = false) {
   _chcRenderAlerts();
   _chcRenderHealthScore();
   _chcRenderOverview();
-  _chcRenderOperations();
-  _chcRenderRevenue();
+  _chcRenderRealProfit();
   _chcRenderMoneyFlow();
+  _chcRenderOperations();
   _chcRenderGrowth();
   _chcRenderEngagement();
   _chcRenderServices();
@@ -1083,9 +1083,9 @@ function _chcBuildSkeleton(root) {
 
     <div id="chcNav" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:16px;">
       <button class="chc-nav-btn active" data-sec="overview" onclick="chcShowSection('overview',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg> Overview</button>
-      <button class="chc-nav-btn" data-sec="operations" onclick="chcShowSection('operations',this)"><svg class=ev-i aria-hidden=true><use href=#ev-wrench></use></svg> Operations</button>
-      <button class="chc-nav-btn" data-sec="revenue" onclick="chcShowSection('revenue',this)"><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg> Revenue</button>
+      <button class="chc-nav-btn" data-sec="reports" onclick="chcShowSection('reports',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg> Sales &amp; Profit</button>
       <button class="chc-nav-btn" data-sec="moneyflow" onclick="chcShowSection('moneyflow',this)"><svg class=ev-i aria-hidden=true><use href=#ev-banknote></use></svg> Money Flow</button>
+      <button class="chc-nav-btn" data-sec="operations" onclick="chcShowSection('operations',this)"><svg class=ev-i aria-hidden=true><use href=#ev-wrench></use></svg> Operations</button>
       <button class="chc-nav-btn" data-sec="growth" onclick="chcShowSection('growth',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart-up></use></svg> Growth</button>
       <button class="chc-nav-btn" data-sec="engagement" onclick="chcShowSection('engagement',this)"><svg class=ev-i aria-hidden=true><use href=#ev-key></use></svg> Engagement</button>
       <button class="chc-nav-btn" data-sec="services" onclick="chcShowSection('services',this)"><svg class=ev-i aria-hidden=true><use href=#ev-puzzle></use></svg> Services</button>
@@ -1093,9 +1093,11 @@ function _chcBuildSkeleton(root) {
     </div>
 
     <div id="chcSection-overview" class="chc-section active"><div class="loading-spinner"><div class="spinner"></div><span>Loading…</span></div></div>
-    <div id="chcSection-operations" class="chc-section"></div>
-    <div id="chcSection-revenue" class="chc-section"></div>
+    <!-- Sales & Profit: any date range by day / week / month (admin_reports.js),
+         plus Real Profit from actual provider costs (_chcRenderRealProfit). -->
+    <div id="chcSection-reports" class="chc-section"><div id="rpRoot"></div><div id="chcRealProfit"></div></div>
     <div id="chcSection-moneyflow" class="chc-section"></div>
+    <div id="chcSection-operations" class="chc-section"></div>
     <div id="chcSection-growth" class="chc-section"></div>
     <div id="chcSection-engagement" class="chc-section"></div>
     <div id="chcSection-services" class="chc-section"></div>
@@ -1113,6 +1115,8 @@ function chcShowSection(name, btn) {
   const sec = document.getElementById('chcSection-' + name);
   if (sec) sec.classList.add('active');
   _chc.section = name;
+  // Sales & Profit loads its report the first time it's opened.
+  if (name === 'reports' && typeof loadAdminReports === 'function') loadAdminReports({ ifNeeded: true });
 }
 
 function _chcSetRefreshing(state) {
@@ -1521,15 +1525,6 @@ function _chcRenderOperations() {
     <div style="font-size:10.5px;color:var(--muted);margin-top:8px;">Consider hiding or switching services near the top — each failure costs a refund and a support conversation.</div>`
     : `<div style="font-size:12px;color:var(--muted);">No failed, cancelled or partial orders in the last 30 days. 🎉</div>`;
 
-  // Real cost
-  const rcBody = `
-    ${_chcOpsRow('Sales (delivered value)', fmtKES(rc.sales_kes || 0))}
-    ${_chcOpsRow('Provider cost (from each service’s cost price)', '−' + fmtKES(rc.cost_kes || 0), '#ff8a80')}
-    ${_chcOpsRow('Real gross profit', fmtKES(rc.profit_kes || 0), 'var(--green)')}
-    ${_chcOpsRow('Real margin vs markup estimate', `${pct(rc.margin_pct)} vs ${pct(rc.estimated_margin_pct)}`)}
-    ${rc.orders_cost_unknown ? `<div style="font-size:10.5px;color:var(--orange);margin-top:8px;">${rc.orders_cost_unknown} of ${rc.orders} orders have no cost price on their service, so they count as zero cost — re-sync services to fill it in.</div>` : ''}
-    <div style="font-size:10.5px;color:var(--muted);margin-top:8px;">The other Command Center profit figures use your current markup %; this one uses what each service actually costs from the provider today.</div>`;
-
   // Quiet customers
   const top = qc.top || [];
   const qcBody = `
@@ -1550,15 +1545,6 @@ function _chcRenderOperations() {
       ${_chcOpsRow('Waiting 2h+ for a reply', (sup.waiting_over_2h || 0).toLocaleString(), sup.waiting_over_2h ? 'var(--orange)' : null)}
     </div>`;
 
-  // Free orders
-  const foBody = fo ? `
-    ${_chcOpsRow('Free orders earned', (fo.earned || 0).toLocaleString())}
-    ${_chcOpsRow('Approved and sent', (fo.approved || 0).toLocaleString())}
-    ${_chcOpsRow('Waiting for approval', (fo.pending || 0).toLocaleString(), fo.pending ? 'var(--orange)' : null)}
-    ${_chcOpsRow('Value given away', fmtKES(fo.value_given_kes || 0))}
-    ${_chcOpsRow('Delivered in full', fo.completion_rate === null || fo.completion_rate === undefined ? '—' : fo.completion_rate + '%')}`
-    : `<div style="font-size:12px;color:var(--muted);">Couldn't load free-order stats.</div>`;
-
   el.innerHTML = `
     <div class="chc-kpi-grid" style="margin-bottom:18px;">${kpis}</div>
     <div class="chc-two-col">
@@ -1567,60 +1553,59 @@ function _chcRenderOperations() {
     </div>
     ${_chcPanel({ title: 'Services That Fail Most — last 30 days', icon: '🧯', sub: 'Paid orders that failed, were cancelled or only partly delivered, by service', extra: _chcOpsOpen('services-mgmt', 'Services'), body: psBody })}
     <div class="chc-two-col">
-      ${_chcPanel({ title: 'Real Profit — last 30 days', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg>', sub: 'Sales vs what the provider actually charges', body: rcBody })}
       ${_chcPanel({ title: 'Customers Going Quiet', icon: '😴', sub: 'Paid before, nothing in 30+ days', extra: _chcOpsOpen('broadcasts', 'Broadcasts'), body: qcBody })}
-    </div>
-    <div class="chc-two-col">
       ${_chcPanel({ title: 'Support Load — last 14 days', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg>', sub: 'New conversations per day', extra: _chcOpsOpen('support', 'Support'), body: supBody })}
-      ${_chcPanel({ title: 'Free Orders Given', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-gift></use></svg>', sub: 'Loyalty rewards — a real cost against profit', extra: _chcOpsOpen('free-orders', 'Free Orders'), body: foBody })}
     </div>`;
 }
 
-function _chcRenderRevenue() {
-  const el = document.getElementById('chcSection-revenue');
+/* ── Sales & Profit → Real Profit (actual provider cost, last 30 days) ──── */
+function _chcRenderRealProfit() {
+  const el = document.getElementById('chcRealProfit');
   if (!el) return;
-  const r = _chc.data.revenue;
-  if (!r) {
-    el.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></div><p>Couldn't load revenue data. <button class="action-btn" onclick="loadAdminCommandCenter(true)">Retry</button></p></div>`;
-    return;
-  }
+  const ops = _chc.data.operations;
+  if (!ops) { el.innerHTML = ''; return; }
+  const rc = ops.real_cost || {};
+  const pct = v => (v === null || v === undefined) ? '—' : `${v}%`;
+  const rcBody = `
+    ${_chcOpsRow('Sales (delivered value)', fmtKES(rc.sales_kes || 0))}
+    ${_chcOpsRow('Provider cost (from each service’s cost price)', '−' + fmtKES(rc.cost_kes || 0), '#ff8a80')}
+    ${_chcOpsRow('Real gross profit', fmtKES(rc.profit_kes || 0), 'var(--green)')}
+    ${_chcOpsRow('Real margin vs markup estimate', `${pct(rc.margin_pct)} vs ${pct(rc.estimated_margin_pct)}`)}
+    ${rc.orders_cost_unknown ? `<div style="font-size:10.5px;color:var(--orange);margin-top:8px;">${rc.orders_cost_unknown} of ${rc.orders} orders have no cost price on their service, so they count as zero cost — re-sync services to fill it in.</div>` : ''}
+    <div style="font-size:10.5px;color:var(--muted);margin-top:8px;">The report above works profit out from your markup %; this panel uses what each service actually costs from the provider today.</div>`;
+  el.innerHTML = _chcPanel({ title: 'Real Profit — last 30 days', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg>', sub: 'Sales vs what the provider actually charges', body: rcBody });
+}
 
-  const weekly = r.weekly || [];
-  const monthly = r.monthly || [];
+/* ── Growth → Free Orders Given (moved here from Operations) ───────────── */
+function _chcFreeOrdersPanel() {
+  const fo = _chc.data.freeOrders || null;
+  const foBody = fo ? `
+    ${_chcOpsRow('Free orders earned', (fo.earned || 0).toLocaleString())}
+    ${_chcOpsRow('Approved and sent', (fo.approved || 0).toLocaleString())}
+    ${_chcOpsRow('Waiting for approval', (fo.pending || 0).toLocaleString(), fo.pending ? 'var(--orange)' : null)}
+    ${_chcOpsRow('Value given away', fmtKES(fo.value_given_kes || 0))}
+    ${_chcOpsRow('Delivered in full', fo.completion_rate === null || fo.completion_rate === undefined ? '—' : fo.completion_rate + '%')}`
+    : `<div style="font-size:12px;color:var(--muted);">Couldn't load free-order stats.</div>`;
+  return _chcPanel({ title: 'Free Orders Given', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-gift></use></svg>', sub: 'Loyalty rewards — a real cost against profit', extra: _chcOpsOpen('free-orders', 'Free Orders'), body: foBody });
+}
+
+/* ── Money Flow → planning panels (moved here from the old Revenue tab) ───
+ * Affiliate cost all-time, Owner Draw & Cash Allocation, Recommended
+ * Marketing Budget and Insights. The old Revenue tab's This Week / This
+ * Month cards and Net-to-Business charts were dropped: Sales & Profit shows
+ * the same numbers for any range. */
+function _chcMoneyPlanningPanels() {
+  const r = _chc.data.revenue;
+  if (!r) return '';
   const ai = r.affiliate_impact || {};
   const insights = r.insights || [];
-
-  const thisWeek = weekly[weekly.length - 1];
-  const lastWeek = weekly[weekly.length - 2];
-  const thisMonth = monthly[monthly.length - 1];
-  const lastMonth = monthly[monthly.length - 2];
-  const pct = (curr, prev) => (prev ? Math.round(((curr - prev) / prev) * 1000) / 10 : (curr ? 100 : null));
-
-  const weekKpis = thisWeek ? `
-    <div class="chc-kpi-grid">
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-calendar></use></svg>', label: 'Sales', value: fmtKES(thisWeek.sales_kes), sub: lastWeek ? '' : `${thisWeek.orders} orders`, trend: lastWeek ? pct(thisWeek.sales_kes, lastWeek.sales_kes) : null, tone: 'green' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg>', label: 'Profit', value: fmtKES(thisWeek.revenue_kes), sub: lastWeek ? '' : 'before affiliate cost', trend: lastWeek ? pct(thisWeek.revenue_kes, lastWeek.revenue_kes) : null, tone: 'green' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', label: 'Affiliate Cost', value: fmtKES(thisWeek.affiliate_commission_kes), sub: 'owed to affiliates', tone: 'orange' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-trophy></use></svg>', label: 'Net to Business', value: fmtKES(thisWeek.net_revenue_kes), sub: 'profit − affiliate cost', tone: 'blue' })}
-    </div>` : `<div class="empty-state"><p>No paid orders yet this week.</p></div>`;
-
-  const monthKpis = thisMonth ? `
-    <div class="chc-kpi-grid">
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-calendar></use></svg>', label: 'Sales', value: fmtKES(thisMonth.sales_kes), sub: lastMonth ? '' : `${thisMonth.orders} orders`, trend: lastMonth ? pct(thisMonth.sales_kes, lastMonth.sales_kes) : null, tone: 'green' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg>', label: 'Profit', value: fmtKES(thisMonth.revenue_kes), sub: lastMonth ? '' : 'before affiliate cost', trend: lastMonth ? pct(thisMonth.revenue_kes, lastMonth.revenue_kes) : null, tone: 'green' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', label: 'Affiliate Cost', value: fmtKES(thisMonth.affiliate_commission_kes), sub: `${ai.commission_pct_of_revenue_this_month || 0}% of profit`, tone: 'orange' })}
-      ${_chcKpi({ icon: '<svg class=ev-i aria-hidden=true><use href=#ev-trophy></use></svg>', label: 'Net to Business', value: fmtKES(thisMonth.net_revenue_kes), sub: 'profit − affiliate cost', tone: 'blue' })}
-    </div>` : `<div class="empty-state"><p>No paid orders yet this month.</p></div>`;
-
   const insightsHtml = insights.length ? insights.map(txt => `
     <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);">
       <span style="font-size:16px;flex-shrink:0;"><svg class=ev-i aria-hidden=true><use href=#ev-bulb></use></svg></span>
       <span style="font-size:13px;color:var(--white);line-height:1.5;">${esc(txt)}</span>
     </div>`).join('') : `<div style="font-size:12px;color:var(--muted);padding:8px 0;">No insights yet.</div>`;
 
-  el.innerHTML = `
-    ${_chcPanel({ title: 'This Week', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-calendar></use></svg>', body: weekKpis })}
-    ${_chcPanel({ title: 'This Month', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-calendar></use></svg>', body: monthKpis })}
+  return `
     ${_chcPanel({
       title: 'Affiliate Cost — All Time', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', body: `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
@@ -1628,10 +1613,6 @@ function _chcRenderRevenue() {
         <div><div style="font-size:22px;font-weight:800;color:var(--white);">${fmtKES(ai.total_commission_paid_kes || 0)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Already paid out</div></div>
         <div><div style="font-size:22px;font-weight:800;color:var(--orange);">${fmtKES((ai.total_commission_owed_kes || 0) - (ai.total_commission_paid_kes || 0))}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Accrued but not yet paid</div></div>
       </div>` })}
-    <div class="chc-two-col" style="grid-template-columns:1fr 1fr;">
-      ${_chcPanel({ title: 'Net-to-Business by Week', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg>', sub: `last ${weekly.length}`, body: _miniBarChart(weekly, { key: 'net_revenue_kes', labelKey: 'week_start', color: '#3dd44a' }) })}
-      ${_chcPanel({ title: 'Net-to-Business by Month', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg>', sub: `last ${monthly.length}`, body: _miniBarChart(monthly, { key: 'net_revenue_kes', labelKey: 'month', color: '#3dd44a' }) })}
-    </div>
     ${_chcPanel({
       title: 'Owner Draw & Cash Allocation', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg>', sub: 'Built on the Profit First framework (Michalowicz) — Profit / Owner\u2019s Pay / Tax / OpEx target allocation for sub-$250K-revenue businesses', extra: `
         <div style="display:flex;align-items:center;gap:8px;">
@@ -1673,7 +1654,6 @@ function _chcRenderRevenue() {
     })}
     ${_chcPanel({ title: 'Insights', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-bulb></use></svg>', extra: `<button class="btn-secondary" style="margin:0;padding:7px 14px;font-size:11px;" onclick="loadAdminCommandCenter(true)"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refresh</button>`, body: `<div style="padding:0 2px;">${insightsHtml}</div>` })}
   `;
-  _chcRecalcOwnerDraw();
 }
 
 /* ── Owner Draw & Cash Allocation ──────────────────────────────────────────
@@ -2054,6 +2034,7 @@ function _chcRenderMoneyFlow() {
       #ap-stats .mf-alloc-input { width:56px;background:var(--navy);border:1px solid var(--border);border-radius:6px;padding:5px 6px;font-size:13px;font-weight:700;text-align:center; }
     </style>
     ${periodNav}
+    ${_chcBurnBanner()}
 
     ${_chcPanel({ title: fig.label, icon: '<svg class=ev-i aria-hidden=true><use href=#ev-banknote></use></svg>', sub: 'Full money flow for this window', body: `
       <div class="chc-kpi-grid">
@@ -2146,7 +2127,9 @@ function _chcRenderMoneyFlow() {
       ${_mfBucketRow('panel', '📡', 'Panel Balance & Growth', panelLedger, growthBucketKes)}
       ${_mfBucketRow('tax', '🏛️', 'Tax Reserve', taxLedger, taxKes)}
     ` })}
+    ${_chcMoneyPlanningPanels()}
   `;
+  if (document.getElementById('chcOwnerDrawBody')) _chcRecalcOwnerDraw();
 }
 
 function _mfRecalc() {
@@ -2309,22 +2292,9 @@ async function chcSetTrendsWindow(days) {
   _chcRenderAlerts();
 }
 
-function _chcRenderGrowth() {
-  const el = document.getElementById('chcSection-growth');
-  if (!el) return;
-  const t = _chc.data.trends;
-  if (!t) {
-    el.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></div><p>Couldn't load growth data. <button class="action-btn" onclick="chcSetTrendsWindow(${_chc.trendsDays})">Retry</button></p></div>`;
-    return;
-  }
-
-  const daily = t.daily || [];
-  const g = t.growth || {};
-  const funnel = t.funnel || {};
-  const topServices = t.top_services || [];
-  const customers = t.customers || {};
-  const burn = t.balance_burn || {};
-
+/* ── Money Flow → Panel Balance Burn Rate (moved here from Growth) ─────── */
+function _chcBurnBanner() {
+  const burn = (_chc.data.trends || {}).balance_burn || {};
   let burnBanner = '';
   if (burn.burn_usd_per_day && burn.burn_usd_per_day > 0) {
     const critical = burn.days_until_empty !== null && burn.days_until_empty <= 3;
@@ -2339,20 +2309,25 @@ function _chcRenderGrowth() {
       </div>`;
   }
 
-  const comboChart = _comboChartSvg(daily, { barColor: '#ff7043', lineColor: '#3dd44a', barKey: 'orders', valueKey: 'sales_kes', barLabel: 'orders', valueFmt: (v) => fmtKES(v) });
-  const revenueChart = _barChartSvg(daily, { key: 'revenue_kes', color: '#3dd44a', label: 'revenue', valueFmt: (v) => parseFloat(v || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }), h: 150 });
-  const revenue7d = daily.slice(-7).reduce((a, d) => a + (d.revenue_kes || 0), 0);
-  const usersChart = _barChartSvg(daily, { key: 'new_users', color: '#2196f3', label: 'new users', h: 130 });
+  return burnBanner;
+}
 
-  // Sales per day (gross transaction value) + the day-by-day gap between
-  // sales and revenue (i.e. what went to provider cost rather than platform
-  // profit). Computed client-side from the same `daily` rows that already
-  // carry sales_kes/revenue_kes — no extra endpoint needed.
-  const salesChart = _barChartSvg(daily, { key: 'sales_kes', color: '#2196f3', label: 'sales', valueFmt: (v) => parseFloat(v || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }), h: 150 });
-  const sales7d = daily.slice(-7).reduce((a, d) => a + (d.sales_kes || 0), 0);
-  const dailyWithDiff = daily.map(d => ({ ...d, diff_kes: (d.sales_kes || 0) - (d.revenue_kes || 0) }));
-  const diffChart = _barChartSvg(dailyWithDiff, { key: 'diff_kes', color: '#ffb020', label: 'sales − revenue', valueFmt: (v) => parseFloat(v || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }), h: 120 });
-  const diff7d = sales7d - revenue7d;
+function _chcRenderGrowth() {
+  const el = document.getElementById('chcSection-growth');
+  if (!el) return;
+  const t = _chc.data.trends;
+  if (!t) {
+    el.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></div><p>Couldn't load growth data. <button class="action-btn" onclick="chcSetTrendsWindow(${_chc.trendsDays})">Retry</button></p></div>`;
+    return;
+  }
+
+  const daily = t.daily || [];
+  const g = t.growth || {};
+  const funnel = t.funnel || {};
+  const topServices = t.top_services || [];
+  const customers = t.customers || {};
+
+  const usersChart = _barChartSvg(daily, { key: 'new_users', color: '#2196f3', label: 'new users', h: 130 });
 
   const funnelOrder = ['pending', 'processing', 'partial', 'completed', 'failed', 'cancelled'];
   const funnelColors = { pending: '#7a8fad', processing: '#2196f3', partial: '#ff7043', completed: '#3dd44a', failed: '#e53935', cancelled: '#7a8fad' };
@@ -2533,36 +2508,16 @@ function _chcRenderGrowth() {
   }
 
   el.innerHTML = `
-    ${burnBanner}
-    ${_chcPanel({
-      title: 'Revenue per Day', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-banknote></use></svg>', sub: 'platform profit — sales × markup, the same number CCR agent commissions are a % of', extra: windowPicker, body: `
-        <div style="display:flex;gap:14px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;">
-          <div style="font-size:20px;font-weight:800;color:var(--white);">${fmtKES(revenue7d)}<span style="font-size:11px;color:var(--muted);font-weight:600;"> revenue/7d</span></div>
-        </div>
-        ${revenueChart}` })}
-    ${_chcPanel({
-      title: 'Sales per Day', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-receipt></use></svg>', sub: 'total sales value per day — the gross amount customers paid, before subtracting provider cost', extra: windowPicker, body: `
-        <div style="display:flex;gap:14px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;">
-          <div style="font-size:20px;font-weight:800;color:var(--white);">${fmtKES(sales7d)}<span style="font-size:11px;color:var(--muted);font-weight:600;"> sales/7d</span></div>
-          <div style="font-size:20px;font-weight:800;color:var(--white);">${fmtKES(diff7d)}<span style="font-size:11px;color:var(--muted);font-weight:600;"> sales − revenue /7d</span></div>
-        </div>
-        ${salesChart}
-        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;">Difference vs Revenue — per day (provider cost)</div>
-        ${diffChart}` })}
-    ${_chcPanel({
-      title: 'Orders & Sales', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-chart-up></use></svg>', sub: 'count + value per day', extra: windowPicker, body: `
-        <div style="display:flex;gap:14px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;">
-          <div style="font-size:20px;font-weight:800;color:var(--white);">${fmtKES(g.this_week ? g.this_week.sales_kes : 0)}<span style="font-size:11px;color:var(--muted);font-weight:600;"> sales/7d</span> ${_growthBadge(g.sales_wow_pct)}</div>
-          <div style="font-size:20px;font-weight:800;color:var(--white);">${g.this_week ? g.this_week.orders : 0}<span style="font-size:11px;color:var(--muted);font-weight:600;"> orders/7d</span> ${_growthBadge(g.orders_wow_pct)}</div>
-          <div style="display:flex;gap:14px;font-size:11px;color:var(--muted);margin-left:auto;">
-            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#ff7043;display:inline-block;"></span>Orders</span>
-            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:2.5px;border-radius:2px;background:#3dd44a;display:inline-block;"></span>Sales KES</span>
-          </div>
-        </div>
-        ${comboChart}` })}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);">Showing the last</span>${windowPicker}
+      <span style="font-size:11px;color:var(--muted);">· sales &amp; profit over time are in <b style="color:var(--white);">Sales &amp; Profit</b></span>
+    </div>
     ${platformPanel}
     ${outcomesPanel}
-    ${kindsPanel}
+    <div class="chc-two-col">
+      ${kindsPanel}
+      ${_chcFreeOrdersPanel()}
+    </div>
     ${_chcUpsellPanel(_chc.data.upsell)}
     ${_chcRecommendedPanel(_chc.data.recommended)}
     ${_chcPanel({
