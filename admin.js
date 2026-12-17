@@ -78,51 +78,68 @@ async function loadAdminUsers() {
 // Support → Recent/Linked Orders via _supportOrdersCache) can look up
 // full order details when a row is clicked in the All Orders table.
 let _adminOrdersCache = {};
+let _adminOrdersOffset = 0;
+const ADMIN_ORDERS_PAGE = 100;
+let _adminOrdersTimer = null;
 
-async function loadAdminOrders() {
+// Search boxes call this: waits until typing pauses, then goes back to page 1.
+function adminOrdersSearchChanged() {
+  clearTimeout(_adminOrdersTimer);
+  _adminOrdersTimer = setTimeout(() => loadAdminOrders(0), 350);
+}
+
+function adminOrdersPage(dir) {
+  loadAdminOrders(Math.max(0, _adminOrdersOffset + dir * ADMIN_ORDERS_PAGE));
+  document.getElementById('ap-allorders')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function loadAdminOrders(offset) {
+  // Called with no argument (Refresh button, filter dropdowns, other tabs) → page 1.
+  _adminOrdersOffset = Number.isInteger(offset) ? offset : 0;
   const el = document.getElementById('adminOrdersTable');
   el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><span>Loading…</span></div>';
   const emailFilter = (document.getElementById('adminOrderSearch')?.value || '').trim();
   const orderIdFilter = (document.getElementById('adminOrderIdSearch')?.value || '').trim().replace(/^#/, '');
+  const phoneFilter = (document.getElementById('adminOrderPhoneSearch')?.value || '').trim();
   const statusFilter = (document.getElementById('adminOrderStatusFilter')?.value || '').trim().toLowerCase();
   const freeOnly = (document.getElementById('adminOrderTypeFilter')?.value || '') === 'free';
   const upsellOnly = (document.getElementById('adminOrderTypeFilter')?.value || '') === 'upsell';
   try {
-    const qs = '?limit=100' + (emailFilter ? `&email=${encodeURIComponent(emailFilter)}` : '') + (freeOnly ? '&free_only=true' : '') + (upsellOnly ? '&kind=upsell' : '');
+    // All filtering happens on the server so it covers every order, not just the loaded page.
+    const qs = `?limit=${ADMIN_ORDERS_PAGE}&offset=${_adminOrdersOffset}`
+      + (emailFilter ? `&email=${encodeURIComponent(emailFilter)}` : '')
+      + (orderIdFilter ? `&order_id=${encodeURIComponent(orderIdFilter)}` : '')
+      + (phoneFilter ? `&phone=${encodeURIComponent(phoneFilter)}` : '')
+      + (statusFilter ? `&status=${encodeURIComponent(statusFilter)}` : '')
+      + (freeOnly ? '&free_only=true' : '') + (upsellOnly ? '&kind=upsell' : '');
     const data = await api('/admin/orders' + qs);
     let orders = data.orders || data.data || data || [];
-
-    // Client-side Order ID filter (partial match on UUID)
-    if (orderIdFilter) {
-      orders = orders.filter(o => (o.id || '').toLowerCase().includes(orderIdFilter.toLowerCase()));
-    }
-
-    // Client-side status filter. "processing" also catches an "inprogress"
-    // backend value, matching how statusPill() already groups the two.
-    if (statusFilter) {
-      orders = orders.filter(o => {
-        const s = (o.status || '').toLowerCase();
-        // "queued" = paid, waiting for an earlier order on the same link (o.queued);
-        // those are kept out of "processing" so the two don't overlap.
-        if (statusFilter === 'queued') return !!o.queued;
-        return statusFilter === 'processing' ? ((s === 'processing' || s === 'inprogress') && !o.queued) : s === statusFilter;
-      });
-    }
+    const hasMore = !!data.has_more;
+    const from = _adminOrdersOffset + 1, to = _adminOrdersOffset + orders.length;
+    const pager = (_adminOrdersOffset > 0 || hasMore)
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap;">
+           <span style="font-size:12px;color:var(--muted);">Showing ${orders.length ? `${from.toLocaleString()}–${to.toLocaleString()}` : 'none'}</span>
+           <span style="display:flex;gap:8px;">
+             <button class="action-btn" ${_adminOrdersOffset > 0 ? '' : 'disabled style="opacity:.4;cursor:not-allowed;"'} onclick="adminOrdersPage(-1)">‹ Previous</button>
+             <button class="action-btn" ${hasMore ? '' : 'disabled style="opacity:.4;cursor:not-allowed;"'} onclick="adminOrdersPage(1)">Next ›</button>
+           </span>
+         </div>`
+      : '';
 
     _adminOrdersCache = {};
     orders.forEach(o => { if (o && o.id) _adminOrdersCache[o.id] = o; });
 
     // Only shown when a filter is actually active, so it doesn't clutter
     // the default "browse everything" view.
-    const hasFilter = !!(emailFilter || orderIdFilter || statusFilter || freeOnly || upsellOnly);
+    const hasFilter = !!(emailFilter || orderIdFilter || phoneFilter || statusFilter || freeOnly || upsellOnly);
     const clearBtn = hasFilter
       ? `<div style="padding:0 0 12px;">
            <button class="action-btn" onclick="clearAdminOrderFilters()"><svg class=ev-i aria-hidden=true><use href=#ev-x></use></svg> Clear Filters</button>
          </div>`
       : '';
 
-    if (!orders.length) { el.innerHTML = `${clearBtn}<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-inbox></use></svg></div><p>No orders found.</p></div>`; return; }
-    el.innerHTML = `${clearBtn}<table>
+    if (!orders.length) { el.innerHTML = `${clearBtn}${pager}<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-inbox></use></svg></div><p>No orders found.</p></div>`; return; }
+    el.innerHTML = `${clearBtn}${pager}<table>
       <thead><tr><th>#ID</th><th>Customer</th><th>Service</th><th>Link</th><th>Qty</th><th>Start/Remains</th><th>Cost</th><th>Status</th><th>M-Pesa Ref</th><th>Date</th><th>Action</th></tr></thead>
       <tbody>${orders.map(o => {
         const shortId   = esc((o.id||'').slice(0,8));
@@ -192,7 +209,7 @@ async function loadAdminOrders() {
         </tr>`;
       }).join('')}
       </tbody>
-    </table>`;
+    </table>${pager}`;
   } catch(e) { el.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></div><p>${e.message}</p></div>`; }
 }
 
@@ -206,6 +223,8 @@ function clearAdminOrderFilters() {
   if (emailInput) emailInput.value = '';
   if (idInput) idInput.value = '';
   if (statusInput) statusInput.value = '';
+  const phoneInput = document.getElementById('adminOrderPhoneSearch');
+  if (phoneInput) phoneInput.value = '';
   const typeInput = document.getElementById('adminOrderTypeFilter');
   if (typeInput) typeInput.value = '';
   loadAdminOrders();
@@ -216,7 +235,7 @@ async function adminRefillOrder(orderId) {
   try {
     const data = await api(`/admin/orders/${orderId}/refill`, { method: 'POST' });
     toast(data.message || 'Refill request submitted', 'success');
-    loadAdminOrders();
+    loadAdminOrders(_adminOrdersOffset);
   } catch (e) {
     toast(`Refill failed: ${e.message}`, 'error');
   }
@@ -3951,7 +3970,7 @@ async function odmSubmitReorder() {
       <button class="action-btn" style="margin-top:10px;" onclick="odmCloseReorder()">Done</button>`;
     toast(r.customer_notified ? 'Reorder placed — customer messaged' : 'Reorder placed, but the customer could not be messaged — message them from Support',
           r.customer_notified ? 'success' : 'error');
-    if (document.getElementById('ap-allorders')?.classList.contains('active') && typeof loadAdminOrders === 'function') loadAdminOrders();
+    if (document.getElementById('ap-allorders')?.classList.contains('active') && typeof loadAdminOrders === 'function') loadAdminOrders(_adminOrdersOffset);
     if (typeof rqLoad === 'function' && document.getElementById('reorderQueuePane')?.style.display !== 'none') rqLoad();
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = 'Place reorder (free)'; }
@@ -4127,6 +4146,8 @@ function jumpToOrderInAllOrders(orderId) {
   const idInput = document.getElementById('adminOrderIdSearch');
   const statusInput = document.getElementById('adminOrderStatusFilter');
   if (statusInput) statusInput.value = '';
+  const phoneInput = document.getElementById('adminOrderPhoneSearch');
+  if (phoneInput) phoneInput.value = '';
 
   if (o && o.user_email && emailInput) {
     emailInput.value = o.user_email;

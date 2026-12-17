@@ -3142,8 +3142,9 @@ tbody td{padding:13px 16px;font-size:14px;}
           <div class="sec-hd"><div><div class="sec-title">ALL ORDERS</div><div class="sec-sub">Every order across all users</div></div><button class="btn-secondary" onclick="loadAdminOrders()"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refresh</button></div>
           <div style="padding:0 0 14px 0;">
             <div class="adm-filters" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input class="search-inp" id="adminOrderSearch" placeholder="Search by customer email…" style="max-width:300px;" oninput="loadAdminOrders()"/>
-              <input class="search-inp" id="adminOrderIdSearch" placeholder="Search by Order ID…" style="max-width:300px;" oninput="loadAdminOrders()"/>
+              <input class="search-inp" id="adminOrderSearch" placeholder="Search by customer email…" style="max-width:300px;" oninput="adminOrdersSearchChanged()"/>
+              <input class="search-inp" id="adminOrderPhoneSearch" type="search" inputmode="tel" placeholder="Paying phone or M-Pesa code…" style="max-width:300px;" oninput="adminOrdersSearchChanged()"/>
+              <input class="search-inp" id="adminOrderIdSearch" placeholder="Search by Order ID…" style="max-width:300px;" oninput="adminOrdersSearchChanged()"/>
               <select id="adminOrderStatusFilter" onchange="loadAdminOrders()" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;outline:none;">
                 <option value="">All Status</option>
                 <option value="pending">Pending</option>
