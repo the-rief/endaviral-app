@@ -239,13 +239,13 @@ async function adminLoadConnectOverview() {
 
   const el = document.createElement('div');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:28px;">
       ${cards.map(c => _cnStatCard(c.icon, c.label, c.value, c.sub, c.color)).join('')}
     </div>
 
     <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:28px;">
       <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;"><svg class=ev-i aria-hidden=true><use href=#ev-search></use></svg> Marketplace Visibility — What's Discoverable Right Now</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px;">
         ${_cnVisibilityCard('Published Campaigns', vis.visible_campaigns || 0, 'live on /discover', '#3dd44a')}
         ${_cnVisibilityCard('Visible Creators', vis.visible_creators || 0, `of ${vis.total_creator_profiles || 0} profiles (${vis.creator_visibility_pct || 0}%)`, '#4aa8ff')}
         ${_cnVisibilityCard('Verified & Visible', vis.visible_verified_creators || 0, 'verified creators live on /creators', '#ffd700')}
@@ -259,7 +259,7 @@ async function adminLoadConnectOverview() {
       ${_cnStatusDistributionHtml(stats.by_status || {})}
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;">
       ${_cnStatCard('🚫', 'Suspended Creators', stats.suspended_creators || 0, '', '#ff6b6b')}
       ${_cnStatCard('🚫', 'Suspended Businesses', stats.suspended_businesses || 0, '', '#ff6b6b')}
       ${_cnStatCard('✅', 'Verified Creators', stats.verified_creators || 0, '', '#3dd44a')}
@@ -383,7 +383,7 @@ async function adminLoadConnectRevenue() {
 
   const el = document.createElement('div');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:28px;">
       ${cards.map(c => _cnStatCard(c.icon, c.label, c.value, c.sub, c.color)).join('')}
     </div>
 
@@ -396,7 +396,7 @@ async function adminLoadConnectRevenue() {
 
     <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:28px;">
       <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Payout Queue</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;">
         ${_cnVisibilityCard('Pending', pq.pending_count || 0, fmtKES(pq.pending_amount_kes || 0) + ' owed to creators', '#ff9a3c')}
         ${_cnVisibilityCard('Paid', pq.paid_count || 0, fmtKES(pq.paid_amount_kes || 0) + ' sent to date', '#3dd44a')}
       </div>

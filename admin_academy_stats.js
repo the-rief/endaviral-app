@@ -179,11 +179,11 @@ async function adminLoadAcademyOverview() {
 
   const el = document.createElement('div');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px;margin-bottom:28px;">
       ${cards.map(c => _acStatCard(c.icon, c.label, c.value, c.sub, c.color)).join('')}
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-bottom:28px;">
       <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;">
         <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Level Distribution</div>
         ${_acLevelDistributionHtml(stats.level_distribution || {})}
@@ -234,7 +234,7 @@ function _acModuleCompletionsHtml(byModule, badgesByModule) {
 function _acPremiumOwnershipHtml(ownership) {
   const entries = Object.entries(ownership);
   if (!entries.length) return `<div style="color:var(--muted);font-size:12px;">No premium modules configured.</div>`;
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;">
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:14px;">
     ${entries.map(([moduleId, d]) => `
       <div style="background:var(--navy);border-radius:10px;padding:14px 16px;">
         <div style="font-size:13px;font-weight:800;color:var(--white);margin-bottom:4px;">${esc(moduleId)}</div>
@@ -291,7 +291,7 @@ async function adminLoadAcademyFunnel() {
     </div>
 
     <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Lesson-by-Lesson Drop-off</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;">
       ${perModule.map(mod => `
         <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -338,7 +338,7 @@ async function adminLoadAcademyRevenue() {
 
   const el = document.createElement('div');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:28px;">
       ${cards.map(c => _acStatCard(c.icon, c.label, c.value, c.sub, c.color)).join('')}
     </div>
 
@@ -495,7 +495,7 @@ function _acRenderGuideStats() {
       : `<div style="color:var(--muted);font-size:12px;">No purchases match this filter.</div>`}`;
 
   container.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px;">${cards}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-bottom:24px;">${cards}</div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;">${perGuide}</div>
     ${card(trend)}
     ${card(table)}
@@ -832,7 +832,7 @@ async function adminLoadAcademyInsights() {
   }).join('');
 
   container.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;margin-bottom:14px;">
       ${card('Most useful lessons', best.map(r => row(r, `${r.up} · 😐 ${r.down}`)).join(''))}
       ${card('Lessons to improve', worst.map(r => row(r, `${r.down} · 🔥 ${r.up}`)).join(''))}
       ${card('Most discussed', talked.map(r => row(r, `${r.comments} comments`)).join(''))}
@@ -869,7 +869,7 @@ async function adminLoadAcademyTransactions(reset) {
           style="${sel}flex:1;min-width:220px;"/>
         <button class="btn-secondary" onclick="adminLoadAcademyTransactions(true)"><svg class=ev-i aria-hidden=true><use href=#ev-search></use></svg> Search</button>
       </div>
-      <div id="acTxSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px;"></div>
+      <div id="acTxSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-bottom:14px;"></div>
       <div id="acTxList"></div>`;
   }
 

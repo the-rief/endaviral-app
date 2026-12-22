@@ -104,7 +104,7 @@ function _lqRender(sum, data) {
     html += `<div style="${_lqCard}border-color:#ff5252;color:#ff5252;font-weight:700;margin-bottom:12px;"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> The queue worker is not running on the server — queued orders won't start until it restarts. Check the server logs.</div>`;
   }
 
-  html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;">
+  html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:14px;">
       ${_lqStat('Waiting now', sum.open || 0, sum.open ? '#ffb347' : null)}
       ${_lqStat('Longest wait', oldest == null ? '—' : _lqDur(oldest), oldest != null && oldest > 24 * 60 ? '#ff5252' : null, 'How long the oldest waiting order has been queued')}
       ${_lqStat('Started (24h)', sum.started_24h || 0, sum.started_24h ? '#3dd44a' : null)}

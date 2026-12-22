@@ -189,7 +189,7 @@ function _renderOptIn(sec) {
       No limits. No expiry. Withdraw anytime from KES 100.
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:36px;text-align:left;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-bottom:36px;text-align:left;">
       ${[
         ['📈','15% — SMM Orders','On every referral\'s SMM order, forever'],
         ['🤝','10% — Marketplace','Of our success fee on completed campaigns'],
@@ -388,7 +388,7 @@ function _renderDashboard(sec, data) {
     return `
   <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 24px;margin-bottom:20px;">
     <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">EARNINGS BY SOURCE — ALL TIME</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;">
       ${sources.map(s => `
         <div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:12px;padding:14px 16px;">
           <div style="font-size:20px;margin-bottom:6px;">${s.icon}</div>

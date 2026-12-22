@@ -106,7 +106,7 @@ function _awcRender(s) {
     html += `<div style="${_awcCard}border-color:#ff5252;color:#ff8a80;margin-bottom:12px;font-size:12.5px;"><svg class=ev-i aria-hidden=true><use href=#ev-mail></use></svg> <b>${s.refunds_not_messaged}</b> refunded customer(s) could not be messaged automatically — filter the list by “Not messaged” and message them from Support.</div>`;
   }
 
-  html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+  html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin-bottom:14px;">
       ${_awcStat('Credit outstanding', fmtKES(s.outstanding_kes), `${s.customers_with_credit} customer(s) holding credit`, s.outstanding_kes ? '#3dd44a' : null, 'Total unspent credit across all customer wallets')}
       ${_awcStat('Refunded (all time)', fmtKES(s.refunded_kes), `${s.refunds} order(s)`, null)}
       ${_awcStat('Refunded (7 days)', fmtKES(s.refunded_7d_kes), `${s.refunds_7d} order(s) · ${s.refunds_24h} in 24h`, null)}

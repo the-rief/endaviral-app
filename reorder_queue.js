@@ -96,7 +96,7 @@ function rqRenderBar() {
 }
 
 const RQ_CSS = `
-  .rq-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
+  .rq-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:12px;}
   .rq-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
   .rq-stat b{display:block;font-size:20px;color:var(--white);line-height:1.3;} .rq-stat span{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.7px;text-transform:uppercase;}
   .rq-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
@@ -110,7 +110,7 @@ const RQ_CSS = `
   .rq-tag{font-size:9px;font-weight:800;letter-spacing:.4px;padding:1px 6px;border-radius:5px;border:1px solid currentColor;margin-right:5px;}
   .rq-ib{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;border-radius:8px;}
   .rq-act{display:flex;gap:6px;align-items:center;justify-content:flex-end;}
-  .rq-detail{padding:12px 18px 14px 56px;background:rgba(0,0,0,.2);border-bottom:1px solid var(--border);font-size:12px;line-height:1.85;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px 28px;}
+  .rq-detail{padding:12px 18px 14px 56px;background:rgba(0,0,0,.2);border-bottom:1px solid var(--border);font-size:12px;line-height:1.85;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:2px 28px;}
   .rq-detail b{color:var(--white);font-weight:600;}
   .rq-bulk{position:sticky;bottom:14px;z-index:5;margin-top:12px;display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy);border:1px solid var(--green);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5);}
   @media(max-width:1100px){ .rq-head{display:none;} .rq-row{grid-template-columns:30px 1fr;row-gap:6px;} .rq-row>*:nth-child(n+3){grid-column:2;} .rq-act{justify-content:flex-start;} }

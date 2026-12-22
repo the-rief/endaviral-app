@@ -565,68 +565,66 @@ function resetForgotForm() {
   document.getElementById('forgotErr').style.display = 'none';
   document.getElementById('forgotErr').textContent = '';
   document.getElementById('forgotEmail').value = '';
-  document.getElementById('forgotSub').textContent = 'Enter your email to get a temporary password';
+  document.getElementById('forgotSub').textContent = "Enter your email and we'll send you a code";
   const btn = document.getElementById('forgotBtn');
   btn.disabled = false;
-  btn.textContent = 'Get Temporary Password →';
+  btn.textContent = 'Email me a code →';
 }
 
-async function doForgotPassword() {
-  const email = document.getElementById('forgotEmail').value.trim();
+function forgotError(msg) {
   const errEl = document.getElementById('forgotErr');
-  errEl.style.display = 'none';
-  errEl.textContent = '';
+  errEl.textContent = msg;
+  errEl.style.display = msg ? 'block' : 'none';
+}
 
-  if (!email) {
-    errEl.textContent = 'Please enter your email address.';
-    errEl.style.display = 'block';
-    document.getElementById('forgotEmail').focus();
-    return;
-  }
-
+// Step 1: email a 6-digit code. The answer is the same for every email, so nobody can check who has an account.
+async function doForgotPassword(again) {
+  const email = document.getElementById('forgotEmail').value.trim();
+  forgotError('');
+  if (!email) { forgotError('Please enter your email address.'); document.getElementById('forgotEmail').focus(); return; }
   const btn = document.getElementById('forgotBtn');
   btn.disabled = true;
-  btn.textContent = 'Please wait…';
-
+  btn.textContent = 'Sending…';
   try {
     const data = await api('/auth/forgot-password', { method:'POST', body:JSON.stringify({email}) });
-
-    if (data.found && data.temp_password) {
-      // Show the password on-screen
-      document.getElementById('forgotTempPass').textContent = data.temp_password;
-      document.getElementById('forgotStep1').style.display = 'none';
-      document.getElementById('forgotStep2').style.display = '';
-      document.getElementById('forgotSub').textContent = 'Copy your temporary password below';
-    } else {
-      // Email not registered — generic message, no enumeration leak
-      errEl.textContent = 'No account found with that email address.';
-      errEl.style.display = 'block';
-      btn.disabled = false;
-      btn.textContent = 'Get Temporary Password →';
-    }
+    document.getElementById('forgotStep1').style.display = 'none';
+    document.getElementById('forgotStep2').style.display = '';
+    document.getElementById('forgotSub').textContent =
+      `If ${email} has an EndaViral account, a code is on its way. It works for ${(data && data.minutes) || 15} minutes.`;
+    if (again) forgotError('');
+    document.getElementById('forgotCode').focus();
   } catch(e) {
-    errEl.textContent = e.message || 'Something went wrong. Please try again.';
-    errEl.style.display = 'block';
+    forgotError(e.message || 'Something went wrong. Please try again.');
+  } finally {
     btn.disabled = false;
-    btn.textContent = 'Get Temporary Password →';
+    btn.textContent = 'Email me a code →';
   }
 }
 
-function copyTempPassword() {
-  const pass = document.getElementById('forgotTempPass').textContent;
-  if (!pass) return;
-  navigator.clipboard.writeText(pass).then(() => {
-    const btn = document.getElementById('forgotCopyBtn');
-    btn.textContent = '';
-    setTimeout(() => { btn.textContent = ''; }, 2000);
-  }).catch(() => {
-    // Fallback for older browsers / http
-    const el = document.getElementById('forgotTempPass');
-    const range = document.createRange();
-    range.selectNode(el);
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-  });
+// Step 2: the code from the email and a new password. Then sign in with it.
+async function doResetPassword() {
+  const email = document.getElementById('forgotEmail').value.trim();
+  const code = document.getElementById('forgotCode').value.replace(/\D/g, '');
+  const pass = document.getElementById('forgotNewPass').value;
+  forgotError('');
+  if (code.length !== 6) { forgotError('Enter the 6-digit code from your email.'); return; }
+  if (pass.length < 8) { forgotError('Choose a password of at least 8 characters.'); return; }
+  const btn = document.getElementById('forgotResetBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    await api('/auth/reset-password', { method:'POST', body:JSON.stringify({email, code, new_password: pass}) });
+    showLogin();
+    const le = document.getElementById('loginEmail'), lp = document.getElementById('loginPass');
+    if (le) le.value = email;
+    if (lp) lp.value = pass;
+    if (typeof doLogin === 'function') doLogin();
+  } catch(e) {
+    forgotError(e.message || 'That code is wrong or has expired. Ask for a new one.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Set new password →';
+  }
 }
 
 if (token && currentUser) {

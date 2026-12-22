@@ -14,6 +14,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+const SLOW_MS = 3000;   // how long to wait for the network before using the saved copy
 const isStatic = (p) => /\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/.test(p);
 
 self.addEventListener("fetch", (e) => {
@@ -30,10 +31,22 @@ self.addEventListener("fetch", (e) => {
     }));
     return;
   }
-  e.respondWith(fetch(req).then((r) => {
+  // Network first, but on a slow connection don't make people stare at a blank screen:
+  // after SLOW_MS, use the saved copy if there is one (the fresh copy still gets saved for next time).
+  const fromNet = fetch(req).then((r) => {
     if (r.ok && r.type === "basic") { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
     return r;
-  }).catch(async () => (await caches.match(req, { ignoreSearch: req.mode === "navigate" })) || (req.mode === "navigate" ? caches.match("/") : Response.error())));
+  });
+  const saved = () => caches.match(req, { ignoreSearch: req.mode === "navigate" });
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const timer = setTimeout(async () => finish(await saved()), SLOW_MS);
+    fromNet.then((r) => { clearTimeout(timer); finish(r); }).catch(async () => {
+      clearTimeout(timer);
+      finish((await saved()) || (req.mode === "navigate" ? await caches.match("/") : null) || Response.error());
+    });
+  }));
 });
 
 /* Staff notifications: arrive encrypted from EndaViral's server through Apple / Google, even when the app is closed. */

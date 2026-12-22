@@ -133,7 +133,7 @@ function renderEventsGrid() {
     el.innerHTML = _evCityRequestHero();
     return;
   }
-  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">${_eventsCache.map(ev => `
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px;">${_eventsCache.map(ev => `
     <div class="event-card" style="background:var(--navy);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;">
       ${ev.cover_image_url ? `<img src="${esc(ev.cover_image_url)}" alt="" style="width:100%;height:150px;object-fit:cover;">` : `
       <div style="position:relative;width:100%;height:150px;overflow:hidden;background:linear-gradient(150deg,#0b0b0b,#0e1a10);">

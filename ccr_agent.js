@@ -111,7 +111,7 @@ function renderCCRAgentPage() {
       <button class="btn-secondary" onclick="initCCRAgentPage()"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refresh</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;margin-bottom:28px;">
       <div class="stat-card green"><div class="stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg></div><div class="stat-label">Total Earned</div><div class="stat-val">${fmtKES(a.total_earned_kes)}</div><div class="stat-sub">All time</div></div>
       <div class="stat-card blue"><div class="stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-hourglass></use></svg></div><div class="stat-label">Pending</div><div class="stat-val">${fmtKES(a.pending_kes)}</div><div class="stat-sub">Available to request</div></div>
       <div class="stat-card"><div class="stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg></div><div class="stat-label">Paid Out</div><div class="stat-val">${fmtKES(a.paid_kes)}</div><div class="stat-sub">Already in your wallet</div></div>

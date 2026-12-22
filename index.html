@@ -156,7 +156,7 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .lp-section-center h2{font-family:var(--font-display);font-size:clamp(30px,3.5vw,44px);font-weight:900;color:#0d1117;letter-spacing:-1.5px;line-height:1.15;margin-bottom:14px;}
 .lp-section-center p{color:#6b7a99;font-size:16px;line-height:1.75;font-weight:400;}
 
-.lp-features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1200px;margin:0 auto;}
+.lp-features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;max-width:1200px;margin:0 auto;}
 .lp-feature-card{background:#fff;border:1.5px solid #e8edf3;border-radius:20px;padding:36px 30px;transition:all .3s;position:relative;overflow:hidden;}
 .lp-feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#3dd44a,#28a035);border-radius:20px 20px 0 0;transform:scaleX(0);transform-origin:left;transition:transform .35s;}
 .lp-feature-card:hover{border-color:#c6f6d5;transform:translateY(-6px);box-shadow:0 20px 60px rgba(61,212,74,.1),0 4px 16px rgba(0,0,0,.06);}
@@ -462,7 +462,7 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .lp-tiers-wrap{max-width:1140px;margin:64px auto 0;}
 .lp-tiers-title{text-align:center;color:#fff;font-size:clamp(18px,2.2vw,24px);font-weight:900;letter-spacing:-.4px;margin-bottom:28px;}
 .lp-tiers-title span{color:#ffd166;margin:0 6px;}
-.lp-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+.lp-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;}
 .lp-tiers .hv-tier{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);padding:22px 18px;}
 .lp-tiers .hv-tier-pop{border-color:rgba(61,212,74,.6);background:rgba(61,212,74,.05);}
 .lp-tiers .hv-tier-monthly{background:linear-gradient(160deg,rgba(255,176,32,.1),rgba(255,255,255,.02) 60%);border-color:rgba(255,176,32,.35);}
@@ -771,7 +771,7 @@ nav{flex:1;padding:8px 10px;overflow-y:auto;}
 .sb-user .logout:hover{color:var(--red);}
 
 .main-content{margin-left:var(--sidebar);flex:1;min-width:0;min-height:100vh;display:flex;flex-direction:column;}
-.topbar{padding:16px 28px;border-bottom:1px solid var(--border);background:rgba(13,17,23,.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);background:rgba(13,17,23,.97);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;}
 .topbar-title{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}
 /* ── Top header, phones (all pages) ──────────────────────────────────────
@@ -802,7 +802,7 @@ nav{flex:1;padding:8px 10px;overflow-y:auto;}
 .page-section{display:none;}
 .page-section.active{display:block;}
 
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;margin-bottom:28px;}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;}
 .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
 .stat-card.green::after{background:var(--green);}
@@ -839,7 +839,7 @@ nav{flex:1;padding:8px 10px;overflow-y:auto;}
 }
 .dash-stat .ds-lbl{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-.promo-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:20px;}
+.promo-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-bottom:20px;}
 .promo-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;transition:border-color .2s,transform .15s;}
 .promo-card:active{transform:scale(.98);}
 .promo-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
@@ -1096,9 +1096,11 @@ tbody td{padding:13px 16px;font-size:14px;}
      tiles) instead of a horizontal scroll strip that cut tiles off at
      the edge of the screen. */
   .platform-grid{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
     overflow-x:visible;margin:0 0 14px;padding:0;
   }
+  /* Very narrow phones (Galaxy Fold, old 320px phones): 3 per row so labels like "YouTube" fit */
+  @media (max-width:330px){ .platform-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
   .platform-tile{padding:10px 4px;font-size:10px;}
   .platform-tile .pt-icon{font-size:20px;}
 }
@@ -1326,6 +1328,40 @@ tbody td{padding:13px 16px;font-size:14px;}
 .tx-amt.in{color:var(--green);}
 .tx-amt.out{color:#ff8a80;}
 
+/* ── Dashboard "next order" card: order again + pick a platform ── */
+.nxo{background:linear-gradient(135deg,rgba(61,212,74,.09),rgba(61,212,74,.02));border:1px solid rgba(61,212,74,.22);border-radius:14px;padding:12px;margin-bottom:14px;}
+.nxo-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.nxo-title{font-size:14px;font-weight:800;color:var(--white);display:flex;align-items:center;gap:6px;min-width:0;}
+.nxo-learn{background:none;border:0;padding:4px 0;color:var(--green);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.nxo-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:0 0 8px;}
+.nxo-all{background:none;border:0;padding:4px 0;color:var(--green);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.nxo-plats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.nxo-plat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--white);font-family:'Montserrat',sans-serif;font-size:10.5px;font-weight:700;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nxo-plat:active{transform:scale(.97);}
+.nxo-pn{max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.nxo-plat .pt-icon{font-size:22px;line-height:1;display:inline-flex;color:var(--green);}
+.nxo-plat .pt-icon .ev-i{width:22px;height:22px;}
+@media (max-width:340px){.nxo-plat{font-size:10px;}}
+/* ── Order form: calmer labels, clean service title, quantity help, one tips line ── */
+#orderModal .modal-title{text-transform:none;letter-spacing:0;}
+#orderModal .modal-field label{text-transform:none;letter-spacing:0;font-size:12.5px;}
+#orderModal .om-svc{font-size:15px;font-weight:700;color:var(--white);line-height:1.35;}
+#orderModal .om-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+#orderModal .om-chips span{font-size:11px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:3px 9px;}
+#orderModal .om-svcid{font-size:11px;color:var(--muted);margin-top:6px;opacity:.8;}
+.om-qty-help{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.om-picks{display:flex;gap:6px;flex-wrap:wrap;}
+.om-pick{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;padding:6px 10px;cursor:pointer;}
+.om-pick.on{border-color:var(--green);color:var(--green);background:rgba(61,212,74,.08);}
+.om-limits{font-size:11.5px;color:var(--muted);margin-left:auto;}
+.om-tips{margin:4px 0 14px;}
+.om-tips summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#ff9800;user-select:none;padding:10px 12px;border:1px solid rgba(255,152,0,.45);background:rgba(255,152,0,.08);border-radius:10px;}
+.om-tips-tap{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);}
+.om-tips summary::-webkit-details-marker{display:none;}
+.om-tips[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;}
+.om-tips[open] .om-tips-tap{display:none;}
+.om-tips-body{margin-top:0;border-top:0 !important;border-top-left-radius:0 !important;border-top-right-radius:0 !important;padding:12px;background:var(--navy);border:1px solid var(--border);border-radius:8px;font-size:12px;line-height:1.8;color:var(--muted);}
+#placeOrderBtn{text-transform:none;letter-spacing:0;}
 /* Admin section nav (.admin-tab etc.) lives in admin_shell.css */
 .admin-panel{display:none;}
 .admin-panel.active{display:block;}
@@ -1630,7 +1666,7 @@ tbody td{padding:13px 16px;font-size:14px;}
   /* Tab bar */
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:19;flex:none;overflow:visible;
     height:calc(var(--bnav-h) + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);
-    background:rgba(13,17,23,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgb(13,17,23);
     border-top:1px solid var(--border);align-items:stretch;justify-content:space-around;}
   .bnav-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     background:none;border:none;color:var(--muted);font-family:'Montserrat',sans-serif;font-size:10.5px;font-weight:600;
@@ -1739,7 +1775,7 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="lp-hero-text">
         <h1 class="lp-hero-h1">Grow. Learn. <em>Earn</em> with <em>EndaViral</em></h1>
 
-        <p class="lp-hero-sub">EndaViral is Kenya’s all-in-one Creator Growth Platform. Grow your social media followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace — all in one, paid via M-Pesa.</p>
+        <p class="lp-hero-sub">EndaViral is Kenya’s all-in-one Creator Growth Platform. Grow your social media followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace.</p>
         <div class="lp-auth-card" id="loginBox">
           <div class="lp-auth-card-header">
             <div class="lp-auth-card-logo"><img src="EndaViral_logo_transparent.png" alt="EndaViral" onerror="this.style.display='none'"/></div>
@@ -1779,28 +1815,22 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div class="lp-auth-card-logo"><img src="EndaViral_logo_transparent.png" alt="EndaViral" onerror="this.style.display='none'"/></div>
             <div class="lp-auth-header-text">
               <div class="auth-title">Reset Password</div>
-              <div class="auth-sub" id="forgotSub">Enter your email to get a temporary password</div>
+              <div class="auth-sub" id="forgotSub">Enter your email and we'll send you a code</div>
             </div>
           </div>
           <div class="auth-err" id="forgotErr" style="display:none;"></div>
           <!-- Step 1: email form -->
           <div id="forgotStep1">
             <div class="field"><label>Email Address</label><input type="email" id="forgotEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doForgotPassword()"/></div>
-            <button class="btn-primary" onclick="doForgotPassword()" id="forgotBtn">Get Temporary Password →</button>
+            <button class="btn-primary" onclick="doForgotPassword()" id="forgotBtn">Email me a code →</button>
             <div class="auth-switch">Remembered it? <a href="#" onclick="showLogin();return false;">Back to Sign In</a></div>
           </div>
-          <!-- Step 2: temp password reveal (hidden until success) -->
+          <!-- Step 2: the 6-digit code from the email, and a new password -->
           <div id="forgotStep2" style="display:none;">
-            <div style="background:rgba(61,212,74,.07);border:1px solid rgba(61,212,74,.25);border-radius:14px;padding:20px 18px;margin-bottom:18px;text-align:center;">
-              <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Your Temporary Password</div>
-              <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
-                <span id="forgotTempPass" style="font-family:monospace;font-size:22px;font-weight:800;color:#3dd44a;letter-spacing:3px;"></span>
-                <button onclick="copyTempPassword()" title="Copy password" style="background:rgba(61,212,74,.15);border:1px solid rgba(61,212,74,.3);border-radius:8px;padding:6px 10px;cursor:pointer;color:#3dd44a;font-size:14px;transition:all .2s;" id="forgotCopyBtn"><svg class=ev-i aria-hidden=true><use href=#ev-clipboard></use></svg></button>
-              </div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:10px;">Use this to sign in, then change your password in <strong style="color:var(--white);">My Account</strong></div>
-            </div>
-            <button class="btn-primary" onclick="showLogin()">Sign In Now →</button>
-            <div class="auth-switch" style="margin-top:14px;"><a href="#" onclick="resetForgotForm();return false;">← Try a different email</a></div>
+            <div class="field"><label>Code from your email</label><input type="text" id="forgotCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="letter-spacing:4px;font-weight:700;"/></div>
+            <div class="field"><label>New password</label><input type="password" id="forgotNewPass" autocomplete="new-password" placeholder="At least 8 characters" onkeydown="if(event.key==='Enter')doResetPassword()"/></div>
+            <button class="btn-primary" onclick="doResetPassword()" id="forgotResetBtn">Set new password →</button>
+            <div class="auth-switch" style="margin-top:14px;">No email? Check spam, or <a href="#" onclick="doForgotPassword(true);return false;">send a new code</a> · <a href="#" onclick="resetForgotForm();return false;">use a different email</a></div>
           </div>
         </div>
         <div class="lp-hero-social-proof">
@@ -2545,14 +2575,17 @@ tbody td{padding:13px 16px;font-size:14px;}
 
         <!-- ── Quick-start guide: always visible — copy switches from "place your first order" to "place your next order" once the user has placed one; see renderDashOrders() ── -->
         <!-- Compact one-row layout: text left, button right (was a tall stacked card) -->
-        <div id="howToGuide" style="background:rgba(61,212,74,.05);border:1px solid rgba(61,212,74,.15);border-radius:12px;padding:10px 12px;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="flex:1;min-width:0;">
-              <div id="howToGuideTitle" style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:.3px;line-height:1.3;"><svg class=ev-i aria-hidden=true><use href=#ev-rocket></use></svg> PLACE YOUR FIRST ORDER</div>
-              <div id="howToGuideDesc" style="font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px;">Pick a platform then service → paste your <span style="color:var(--white);font-weight:600;">link</span> → pay via M-Pesa</div>
-              <button id="howToGuideLearn" type="button" onclick="acGoToCourse('basics')" style="margin-top:3px;background:none;border:none;padding:0;color:var(--green);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px;"><svg class=ev-i aria-hidden=true><use href=#ev-book></use></svg> How EndaViral works →</button>
-            </div>
-            <button id="howToGuideBtn" onclick="navTo('services')" style="flex-shrink:0;background:linear-gradient(135deg,#3dd44a,#28a035);color:#000;border:none;border-radius:9px;padding:9px 14px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">Start order →</button>
+        <div id="howToGuide" class="nxo">
+          <div class="nxo-hd">
+            <div id="howToGuideTitle" class="nxo-title">Place your first order</div>
+            <button id="howToGuideLearn" type="button" class="nxo-learn" onclick="acGoToCourse('basics')">How it works</button>
+          </div>
+          <div class="nxo-lbl"><span id="howToGuideDesc">Pick a platform</span><button type="button" class="nxo-all" onclick="nxoStart('all')">All platforms</button></div>
+          <div class="nxo-plats">
+            <button type="button" class="nxo-plat" data-plat="instagram" onclick="nxoStart('instagram')" title="Instagram"><span class="pt-icon" data-plat="instagram"></span><span class="nxo-pn">Instagram</span></button>
+            <button type="button" class="nxo-plat" data-plat="tiktok" onclick="nxoStart('tiktok')" title="TikTok"><span class="pt-icon" data-plat="tiktok"></span><span class="nxo-pn">TikTok</span></button>
+            <button type="button" class="nxo-plat" data-plat="youtube" onclick="nxoStart('youtube')" title="YouTube"><span class="pt-icon" data-plat="youtube"></span><span class="nxo-pn">YouTube</span></button>
+            <button type="button" class="nxo-plat" data-plat="facebook" onclick="nxoStart('facebook')" title="Facebook"><span class="pt-icon" data-plat="facebook"></span><span class="nxo-pn">Facebook</span></button>
           </div>
         </div>
 
@@ -3013,13 +3046,13 @@ tbody td{padding:13px 16px;font-size:14px;}
         <div class="sec-hd"><div><div class="sec-title">MY ACCOUNT</div><div class="sec-sub">Manage your profile and security</div></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;" class="wallet-top-grid">
           <!-- Profile info -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;">
+          <div style="min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;">
             <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;">PROFILE</div>
-            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
-              <div style="width:56px;height:56px;border-radius:50%;background:rgba(61,212,74,.15);border:2px solid rgba(61,212,74,.3);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--green);" id="acctAvatar">?</div>
-              <div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;min-width:0;">
+              <div style="flex-shrink:0;width:56px;height:56px;border-radius:50%;background:rgba(61,212,74,.15);border:2px solid rgba(61,212,74,.3);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--green);" id="acctAvatar">?</div>
+              <div style="min-width:0;">
                 <div style="font-size:18px;font-weight:700;color:var(--white);" id="acctName">—</div>
-                <div style="font-size:13px;color:var(--muted);margin-top:3px;" id="acctEmail">—</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere;" id="acctEmail">—</div>
                 <div style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(61,212,74,.12);color:var(--green);display:inline-block;margin-top:6px;" id="acctRole">user</div>
               </div>
             </div>
@@ -3030,7 +3063,7 @@ tbody td{padding:13px 16px;font-size:14px;}
             </div>
           </div>
           <!-- Change password -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;">
+          <div style="min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;">
             <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;">CHANGE PASSWORD</div>
             <div class="auth-err" id="chpassErr" style="margin-bottom:12px;"></div>
             <div class="auth-err" id="chpassOk" style="background:rgba(61,212,74,.1);border-color:rgba(61,212,74,.3);color:var(--green);margin-bottom:12px;display:none;"></div>
@@ -3310,7 +3343,7 @@ tbody td{padding:13px 16px;font-size:14px;}
             </div>
             <button class="btn-secondary" onclick="loadAdminProviders()"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refresh</button>
           </div>
-          <div id="providersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:4px;">
+          <div id="providersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;margin-top:4px;">
             <div class="loading-spinner"><div class="spinner"></div><span>Loading providers…</span></div>
           </div>
         </div>
@@ -3554,7 +3587,7 @@ tbody td{padding:13px 16px;font-size:14px;}
               <option value="pending">Pending</option><option value="approved">Approved</option><option value="all">All</option>
             </select>
           </div>
-          <div id="freeOrdersStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px;"></div>
+          <div id="freeOrdersStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px;margin-bottom:16px;"></div>
           <div class="tbl-wrap" id="freeOrdersList"></div>
         </div>
 
@@ -3587,8 +3620,8 @@ tbody td{padding:13px 16px;font-size:14px;}
               <button class="btn-secondary" onclick="loadAdminConsultations()"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refresh</button>
             </div>
           </div>
-          <div id="consultStatsRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;"></div>
-          <div id="consultTierStatsRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px;"></div>
+          <div id="consultStatsRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;margin-bottom:20px;"></div>
+          <div id="consultTierStatsRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin-bottom:20px;"></div>
           <div class="tbl-wrap" id="adminConsultationsList"><div class="loading-spinner"><div class="spinner"></div><span>Loading consultations…</span></div></div>
         </div>
 
@@ -3866,8 +3899,9 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="modal-sub" id="omSub">Fill in the details below</div>
       <div id="omServiceInfo" style="margin-bottom:16px;"></div>
       <div id="omUpsellNote" style="display:none;"></div>
-      <div class="modal-field"><label>Paste Your Link</label><input type="url" id="omLink" placeholder="https://instagram.com/yourprofile"/><div id="omLinkHint" style="font-size:11.5px;color:var(--muted,#8a97a8);margin-top:5px;line-height:1.4;"></div></div>
-      <div class="modal-field"><label>Enter Quantity</label><input type="number" id="omQty" placeholder="1000" oninput="calcOrderCost()" onchange="omFitSlowQty()"/></div>
+      <div class="modal-field"><label>Paste your link</label><input type="url" id="omLink" placeholder="https://instagram.com/yourprofile"/><div id="omLinkHint" style="font-size:11.5px;color:var(--muted,#8a97a8);margin-top:5px;line-height:1.4;"></div></div>
+      <div class="modal-field"><label>Quantity</label><input type="number" id="omQty" placeholder="1000" oninput="calcOrderCost();omQtyPicksSync()" onchange="omFitSlowQty()"/>
+        <div class="om-qty-help"><div class="om-picks" id="omQtyPicks"></div><div class="om-limits" id="omQtyLimits"></div></div></div>
       <!-- Slow delivery: only for services that support it (svc.dripfeed) -->
       <div class="modal-field" id="omSpeed" style="display:none;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;">
@@ -3875,25 +3909,13 @@ tbody td{padding:13px 16px;font-size:14px;}
         </label>
       </div>
       <div id="omAddon"></div>
-      <div class="cost-preview"><span class="cost-lbl">Total Cost</span><span class="cost-val" id="omCost">KES 0</span></div>
+      <div class="cost-preview"><span class="cost-lbl">Total</span><span class="cost-val" id="omCost">KES 0</span></div>
       <!-- EndaViral Wallet payment choice (order_wallet.js) — only shown when the customer has credit -->
       <div id="omWalletPay"></div>
-      <div class="modal-field"><label>M-Pesa Phone Number</label><div class="phone-flag"><span class="flag"><img class="ev-flag" src="/icons/flags/ke.svg" alt="Kenya"></span><input type="tel" id="omPhone" placeholder="07XX XXX XXX"/></div></div>
-      <details class="order-tips" style="margin-bottom:10px;">
-        <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--green);letter-spacing:.5px;list-style:none;display:flex;align-items:center;gap:6px;user-select:none;">
-          <span style="font-size:14px;"><svg class=ev-i aria-hidden=true><use href=#ev-bulb></use></svg></span> HOW TO ORDER CORRECTLY <span style="margin-left:auto;font-size:10px;color:var(--muted);">Tap to expand</span>
-        </summary>
-        <div style="margin-top:10px;padding:12px;background:var(--navy);border:1px solid var(--border);border-radius:8px;font-size:12px;line-height:1.8;color:var(--muted);">
-          <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Be Realistic. If you have 100 followers, don't buy 50K — it looks fake & will drop fast, putting your account at risk.</div>
-          <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Place smaller amounts and let one order finish before starting another.</div>
-          <div style="color:var(--green);font-weight:600;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Following these basics for results to last longer and look natural.</div>
-        </div>
-      </details>
-      <details class="order-tips" style="margin-bottom:16px;">
-        <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--orange);letter-spacing:.5px;list-style:none;display:flex;align-items:center;gap:6px;user-select:none;">
-          <span style="font-size:14px;"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg></span> BEFORE YOU PAY — READ THIS <span style="margin-left:auto;font-size:10px;color:var(--muted);">Tap to expand</span>
-        </summary>
-        <div style="margin-top:10px;padding:12px;background:var(--navy);border:1px solid var(--border);border-radius:8px;font-size:12px;line-height:1.8;color:var(--muted);">
+      <div class="modal-field"><label>M-Pesa phone number</label><div class="phone-flag"><span class="flag"><img class="ev-flag" src="/icons/flags/ke.svg" alt="Kenya"></span><input type="tel" id="omPhone" placeholder="07XX XXX XXX"/></div></div>
+      <details class="order-tips om-tips">
+        <summary><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> Before you pay, read this <span class="om-tips-tap">Tap to open</span></summary>
+        <div class="om-tips-body">
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Make sure your profile or post is <strong style="color:var(--white);">public</strong> — private accounts cannot receive orders.</div>
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> <strong style="color:var(--white);">Double-check your link</strong> — if the link is wrong, the order goes to the wrong account and there is NO REFUND.</div>
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Do not delete the post or change your username while an order is running.</div>
@@ -3902,13 +3924,18 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-hourglass></use></svg> <strong style="color:var(--white);">"Instant"</strong> means the order starts instantly — not that it finishes immediately.</div>
             <div><svg class=ev-i aria-hidden=true><use href=#ev-trending-down></use></svg> We have Cheap and Expensive Services. The prices vary based on the service quality and delivery time.</div>
           </div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+          <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Be Realistic. If you have 100 followers, don't buy 50K — it looks fake & will drop fast, putting your account at risk.</div>
+          <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Place smaller amounts and let one order finish before starting another.</div>
+          <div style="color:var(--green);font-weight:600;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Following these basics for results to last longer and look natural.</div>
+          </div>
         </div>
       </details>
       <div class="modal-actions">
         <button class="btn-secondary" onclick="closeOrderModal()">Cancel</button>
         <div style="flex:1;">
           <div id="omProviderWarn" style="display:none;font-size:11px;font-weight:500;color:#ff9800;margin-bottom:8px;line-height:1.4;"></div>
-          <button class="btn-primary" id="placeOrderBtn" onclick="placeOrder()" style="margin-top:0;width:100%;"><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg> PAY &amp; ORDER</button>
+          <button class="btn-primary" id="placeOrderBtn" onclick="placeOrder()" style="margin-top:0;width:100%;">Pay &amp; order</button>
         </div>
       </div>
     </div>
@@ -4037,6 +4064,13 @@ const LINK_GUIDANCE = {
   website:    { profile: 'https://yourwebsite.com', content: 'https://yourwebsite.com/page', hint: 'Paste your website URL, including https://' },
   other:      { profile: 'https://example.com/your-link', content: 'https://example.com/your-link', hint: 'Paste the link this service applies to.' },
 };
+// [account word, post word] per platform, for the link hint under the order form.
+const _LINK_WORDS = {
+  instagram: ['profile', 'post or reel'], tiktok: ['profile', 'video'], youtube: ['channel', 'video'],
+  facebook: ['page or profile', 'post or video'], twitter: ['profile', 'post'], telegram: ['channel or group', 'post'],
+  spotify: ['artist or playlist', 'track'], linkedin: ['profile or page', 'post'], threads: ['profile', 'post'],
+  soundcloud: ['profile', 'track'], quora: ['profile', 'answer'],
+};
 // Subcategory keys that expect an account/page/channel link rather than a single post/video link
 const PROFILE_SUBCATS = new Set(['followers', 'members']);
 
@@ -4160,12 +4194,40 @@ function linkKindProblem(need, link) {
   return `That looks like ${_KIND_SHAPE[shape]}. This service needs ${_KIND_NEED[need]}.`;
 }
 
+// Sites that aren't one of the platform tabs (Audiomack, Boomplay…): a real example link, not example.com.
+const _SITE_GUIDE = [
+  [/audiomack/i, 'Audiomack', 'https://audiomack.com/your-name', 'https://audiomack.com/your-name/song/song-name'],
+  [/boomplay/i, 'Boomplay', 'https://www.boomplay.com/artists/123456', 'https://www.boomplay.com/songs/123456'],
+  [/deezer/i, 'Deezer', 'https://www.deezer.com/artist/123456', 'https://www.deezer.com/track/123456'],
+  [/apple\s*music|itunes/i, 'Apple Music', 'https://music.apple.com/artist/your-name/123', 'https://music.apple.com/album/song-name/123?i=456'],
+  [/mixcloud/i, 'Mixcloud', 'https://www.mixcloud.com/your-name/', 'https://www.mixcloud.com/your-name/mix-name/'],
+  [/pinterest/i, 'Pinterest', 'https://pinterest.com/your-name', 'https://pinterest.com/pin/123456'],
+  [/reddit/i, 'Reddit', 'https://reddit.com/user/your-name', 'https://reddit.com/r/sub/comments/abc123'],
+  [/likee/i, 'Likee', 'https://likee.video/@your-name', 'https://likee.video/@your-name/video/123'],
+];
 function getLinkGuidance(svc) {
   const platKey = getPlatformKey(svc);
+  if (!LINK_GUIDANCE[platKey] || platKey === 'other') {
+    const nm = `${svc.name || svc.service_name || ''} ${svc.category || ''}`;
+    const site = _SITE_GUIDE.find(s => s[0].test(nm));
+    if (site) {
+      const prof = svcLinkKind(svc) === 'profile';
+      return { placeholder: prof ? site[2] : site[3], hint: `Paste your ${site[1]} ${prof ? 'profile' : 'song or post'} link.` };
+    }
+  }
   const g = LINK_GUIDANCE[platKey] || LINK_GUIDANCE.other;
+
   // Per service (page likes / story views need the account), not per category.
   const shape = svcLinkKind(svc) === 'profile' ? 'profile' : 'content';
-  return { placeholder: g[shape], hint: g.hint };
+  // One clear instruction for THIS service: followers need the account link,
+  // likes / views / comments need the exact post — never "profile or post".
+  const w = _LINK_WORDS[platKey];
+  const label = (getPlatformDef(platKey) || {}).label;
+  let hint = g.hint;
+  if (w && label && platKey !== 'other') {
+    hint = shape === 'profile' ? `Paste your ${label} ${w[0]} link.` : `Paste the link to the exact ${w[1]}.`;
+  }
+  return { placeholder: g[shape], hint };
 }
 
 // Main order form: warn when the pasted link is clearly the wrong kind
@@ -4211,6 +4273,22 @@ function linkPlatformProblem(svc, link) {
   return `This service is for ${_LP_LABEL[want]}, but you pasted a ${_LP_LABEL[got]} link. Paste your ${_LP_LABEL[want]} link instead.`;
 }
 
+// Misspelled or unknown site (instagra.com, tiktoc.com…) on a service that clearly belongs to one platform.
+// A warning, not a block: link shorteners and odd but valid links still go through on a second tap.
+const _LP_MAIN_HOST = { instagram:'instagram.com', tiktok:'tiktok.com', youtube:'youtube.com', facebook:'facebook.com',
+  twitter:'x.com', telegram:'t.me', spotify:'spotify.com', snapchat:'snapchat.com', linkedin:'linkedin.com',
+  threads:'threads.net', discord:'discord.com', twitch:'twitch.tv', soundcloud:'soundcloud.com', vimeo:'vimeo.com' };
+function linkSiteProblem(svc, link) {
+  if (!svc || !link) return null;
+  const want = _lpServicePlatform(svc);
+  if (!want || _lpLinkPlatform(link)) return null;   // unsure service, or a known platform (checked elsewhere)
+  let host = '';
+  try { host = new URL(link).hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.|web\.)/, ''); } catch (e) { return null; }
+  if (!host) return null;
+  const an = /^[AEIOU]/.test(_LP_LABEL[want]) ? 'an' : 'a';
+  return `That doesn't look like ${an} ${_LP_LABEL[want]} link (${host}). ${_LP_LABEL[want]} links start with ${_LP_MAIN_HOST[want]}. Check the spelling.`;
+}
+
 function checkOrderLink() {
   const el = document.getElementById('omLink');
   const hint = document.getElementById('omLinkHint');
@@ -4220,6 +4298,12 @@ function checkOrderLink() {
     hint.textContent = platProblem;
     hint.style.color = '#ff5252';
     return platProblem;
+  }
+  const siteProblem = el.value.trim() ? linkSiteProblem(currentSvc, el.value.trim()) : null;
+  if (siteProblem) {
+    hint.textContent = siteProblem;
+    hint.style.color = '#ff9800';
+    return siteProblem;
   }
   const problem = el.value.trim() ? linkKindProblem(svcLinkKind(currentSvc), el.value.trim()) : null;
   if (problem) {
@@ -4755,6 +4839,11 @@ function togglePass(inputId, btn) {
 const pageTitles = { dashboard:'Dashboard', services:'New Order', orders:'My Orders', tickets:'Support', wallet:'Wallet', admin:'Admin', account:'My Account', affiliate:'Refer & Earn', academy:'Academy', connect:'Marketplace', 'ccr-agent':'My Earnings', 'creator-events':'Events' };
 
 function navTo(page) {
+  // Staff scripts load on demand (see EV_STAFF_JS); the admin panel waits for them.
+  if (!window._evStaffReady && evIsStaff()) {
+    const p = evLoadStaff();
+    if (page === 'admin') { p.then(() => navTo(page)); return; }
+  }
   // Re-applied on every navigation (see ccr_agent.js) since we don't own
   // auth.js's login flow — this is the one hook point guaranteed to run
   // after currentUser is populated, whatever auth.js's exact timing is.
@@ -4894,12 +4983,30 @@ async function loadDashboard() {
   }
 }
 
+// ── Dashboard "next order" card ─────────────────────────────────────────────
+// Returning customers see their last order with its own link and "Order again"
+// (opens the order form already filled in). Everyone gets one-tap platform buttons.
+// Dashboard "next order" card: platform tiles that open that platform's services.
+function nxoRender() {
+  document.querySelectorAll('#howToGuide .nxo-plat .pt-icon[data-plat]').forEach(el => {
+    if (!el.innerHTML) el.innerHTML = platIconHTML(el.dataset.plat);
+  });
+}
+function nxoStart(platform) {
+  navTo('services');
+  if (platform && platform !== 'all') {
+    const go = () => { if (typeof selectPlatform === 'function') selectPlatform(platform); };
+    if (typeof allServices !== 'undefined' && allServices.length) go(); else setTimeout(go, 600);
+  }
+}
+
 function renderDashOrders(orders) {
   // Guide stays visible always — copy just switches once the user has an
   // order, so it becomes a standing "place your next order" shortcut
   // instead of disappearing after the first purchase.
   const title = document.getElementById('howToGuideTitle');
-  if (title) title.innerHTML = evIcon('rocket') + (orders.length ? ' PLACE YOUR NEXT ORDER' : ' PLACE YOUR FIRST ORDER');
+  if (title) title.textContent = orders.length ? 'Place your next order' : 'Place your first order';
+  nxoRender(orders);
   if (!orders.length) {
     document.getElementById('dashOrdersTable').innerHTML = '<div class="empty-state"><div class="icon"><svg class=ev-i aria-hidden=true><use href=#ev-inbox></use></svg></div><p>No orders yet. <a href="#" onclick="navTo(\'services\')" style="color:var(--green);">Place your first order →</a></p></div>';
     return;
@@ -4940,12 +5047,15 @@ async function loadServices(force = false) {
     applyFilters();
     return;
   }
+  // Signed in on another page: fetch the catalogue in the background, draw it when they open it.
+  const _onServices = document.getElementById('sec-services')?.classList.contains('active');
   try {
     const data = await api('/services');
     allServices = (data.services || data.data || data || [])
       .filter(s => !/^tiktok auto\b/i.test(s.name || s.service_name || ''))
       .map(s => ({ ...s, _platKey: getPlatformKey(s), _subcatKey: getSubcatKey(s) }));
     _servicesLoadedAt = Date.now();
+    if (!_onServices && !force) return;
     renderSaleBanner();
     buildPlatformTabs();
     applyFilters();
@@ -5253,6 +5363,27 @@ function svcFlagBadges(s) {
 }
 function svcIsOrganic(s) { return (s.flags || []).includes('organic'); }
 const SVC_ORGANIC_BADGE = '<span class="svc-organic-badge" title="Engagement from real users"><svg class=ev-i aria-hidden=true><use href=#ev-leaf></use></svg> Organic</span>';
+const SVC_BATCH = 40;
+let _svcMoreObs = null;
+function svcRenderMore(c, list, card) {
+  if (_svcMoreObs) { _svcMoreObs.disconnect(); _svcMoreObs = null; }
+  const grid = c.querySelector('.services-grid');
+  if (!grid || list.length <= SVC_BATCH) return;
+  let shown = SVC_BATCH;
+  const sentinel = document.createElement('div');
+  sentinel.className = 'svc-more-sentinel';
+  sentinel.style.height = '1px';
+  grid.after(sentinel);
+  const addBatch = () => {
+    const next = list.slice(shown, shown + SVC_BATCH);
+    grid.insertAdjacentHTML('beforeend', next.map((s, i) => card(s, shown + i)).join(''));
+    shown += next.length;
+    if (shown >= list.length) { _svcMoreObs && _svcMoreObs.disconnect(); _svcMoreObs = null; sentinel.remove(); }
+  };
+  if (!('IntersectionObserver' in window)) { while (shown < list.length) addBatch(); return; }
+  _svcMoreObs = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) addBatch(); }, { rootMargin: '1200px 0px' });
+  _svcMoreObs.observe(sentinel);
+}
 function renderServices(list, recs = []) {
   const c = document.getElementById('servicesContainer');
   if (!list.length) {
@@ -5266,7 +5397,7 @@ function renderServices(list, recs = []) {
     : '';
   if (recs.length) recTrackView();
   const cheapestRate = parseFloat(list[0]?.rate || list[0]?.price_per_1000 || list[0]?.price || 0);
-  c.innerHTML = recBlock + `<div class="services-grid">${list.map((s, idx) => {
+  const _card = (s, idx) => {
     const name = s.name || s.service_name || '';
     const rate = parseFloat(s.rate || s.price_per_1000 || s.price || 0);
     const minQ = s.min || s.min_quantity || 100;
@@ -5305,14 +5436,75 @@ function renderServices(list, recs = []) {
         </div>
       </div>
     </div>`;
-  }).join('')}</div>`;
+  };
+  // Draw the first cards now and the rest as the customer scrolls: a catalogue of
+  // thousands drawn at once froze phones for seconds (taps and scrolling stuck).
+  c.innerHTML = recBlock + `<div class="services-grid">${list.slice(0, SVC_BATCH).map(_card).join('')}</div>`;
+  svcRenderMore(c, list, _card);
+}
+
+// ── Order form helpers ────────────────────────────────────────────────────
+// "Audiomack Plays | 30 Day Refill | Start: 0-30 Minutes | Speed: 1M/Day | Max: 10M"
+//   → title "Audiomack Plays", chips ["30-day refill", "Starts in 0–30 min", "1M/day"]
+function svcCleanTitle(name) {
+  name = String(name || '').replace(/^🔁 Reorder · /, '').trim();
+  const parts = name.split(/\s*[|]\s*/).filter(Boolean);
+  const title = (parts.shift() || name).replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim() || name;
+  const extra = parts.concat((name.match(/\[([^\]]+)\]/g) || []).map(x => x.slice(1, -1).split(/\s*,\s*/)).flat());
+  const chips = [];
+  for (const raw of extra) {
+    const p = raw.trim(), low = p.toLowerCase();
+    let m;
+    if ((m = low.match(/(\d+)\s*days?\s*refill/) || low.match(/refill\s*(\d+)\s*days?/))) chips.push(`${m[1]}-day refill`);
+    else if (/lifetime/.test(low)) chips.push('Lifetime guarantee');
+    else if (/no\s*refill/.test(low)) chips.push('No refill');
+    else if (/refill/.test(low)) chips.push('Refill');
+    else if ((m = p.match(/start[^:]*:\s*(.+)/i))) chips.push('Starts in ' + m[1].replace(/minutes?/i, 'min').replace(/hours?/i, 'h').replace(/-/g, '–').trim());
+    else if (/instant/.test(low)) chips.push('Instant start');
+    else if ((m = p.match(/speed[^:]*:\s*(.+)/i))) chips.push(m[1].replace(/\s*\/\s*day/i, '/day').trim());
+    else if (/non[\s-]?drop/.test(low)) chips.push('Non-drop');
+    if (chips.length >= 3) break;
+  }
+  return { title, chips: [...new Set(chips)] };
+}
+
+// Min/max under the quantity box + up to 4 one-tap amounts (each at least the KES 20 minimum).
+function omQtyHelp(svc, startQty) {
+  const min = parseInt(svc.min || svc.min_quantity || 1, 10) || 1;
+  const max = parseInt(svc.max || svc.max_quantity || 0, 10) || 0;
+  const rate = parseFloat(svc.rate || svc.price_per_1000 || svc.price || 0);
+  const lim = document.getElementById('omQtyLimits');
+  if (lim) lim.textContent = `Min ${min.toLocaleString()}` + (max ? ` · Max ${max.toLocaleString()}` : '');
+  const box = document.getElementById('omQtyPicks');
+  if (!box) return;
+  const floor = Math.max(min, startQty || min);
+  const picks = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]
+    .filter(q => q > floor && (!max || q <= max) && (!rate || q * rate / 1000 >= 20));
+  const shown = [floor, ...picks].slice(0, 4);
+  box.innerHTML = shown.map(q => `<button type="button" class="om-pick" data-q="${q}" onclick="omPickQty(${q})">${q.toLocaleString()}</button>`).join('');
+  omQtyPicksSync();
+}
+function omPickQty(q) {
+  const el = document.getElementById('omQty');
+  if (!el) return;
+  el.value = q;
+  calcOrderCost();
+  omQtyPicksSync();
+  if (typeof omFitSlowQty === 'function') omFitSlowQty();
+}
+function omQtyPicksSync() {
+  const v = parseInt(document.getElementById('omQty')?.value, 10);
+  document.querySelectorAll('#omQtyPicks .om-pick').forEach(b => b.classList.toggle('on', Number(b.dataset.q) === v));
 }
 
 function openOrderModal(svc) {
   currentSvc = svc;
   const name = svc.name || svc.service_name || '';
-  document.getElementById('omTitle').textContent = 'PLACE ORDER';
-  document.getElementById('omSub').textContent = (_svcIdVisible() && svc.service ? `#${svc.service} · ` : '') + name;
+  document.getElementById('omTitle').textContent = 'Place order';
+  const _clean = svcCleanTitle(name);
+  document.getElementById('omSub').innerHTML = `<div class="om-svc">${esc(_clean.title)}</div>`
+    + (_clean.chips.length ? `<div class="om-chips">${_clean.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : '')
+    + (_svcIdVisible() && svc.service ? `<div class="om-svcid">#${esc(String(svc.service))} · ${esc(name)}</div>` : '');
   document.getElementById('omLink').value = '';
   const linkGuide = getLinkGuidance(svc);
   document.getElementById('omLink').placeholder = linkGuide.placeholder;
@@ -5351,6 +5543,7 @@ function openOrderModal(svc) {
   document.getElementById('omQty').value = startQty;
   document.getElementById('omQty').min = svcMinQ;
   document.getElementById('omQty').max = svc.max || svc.max_quantity || 1000000;
+  omQtyHelp(svc, startQty);
   // Fetch provider capacity (uses cache if warm), then re-evaluate cost limit
   fetchProviderMaxKes().then(() => calcOrderCost());
   if (typeof walletOnOpenOrder === 'function') walletOnOpenOrder();   // EndaViral Wallet credit (order_wallet.js)
@@ -5616,7 +5809,7 @@ async function placeOrder() {
     // Auto-raise a ticket on any other order placement failure
     _autoRaisePaymentTicket({ phone, link, qty, reason: (isGatewayErr ? 'M-Pesa request failed' : 'Order placement failed') + ' | HTTP ' + (e.status || '?') + ' | ' + msg });
   } finally {
-    btn.innerHTML = evIcon('phone') + ' PAY &amp; ORDER';
+    btn.textContent = 'Pay & order';
     btn.classList.remove('loading');
     if (typeof walletPayBtnLabel === 'function') walletPayBtnLabel();
   }
@@ -5976,23 +6169,32 @@ function resetDeposit() {
 
 <script src="tnc.js"></script>
 <script src="admin.js"></script>
+<script>
+/* Staff-only scripts (admin panel, Support Centre, reorder queue, reports…) load only for
+   admins and Customer Care Reps, so customers don't download about 500 KB they never use.
+   Same order as before; navTo('admin') waits for them. */
+const EV_STAFF_JS = ['admin_shell.js', 'ccr_support.js', 'reorder_alternatives.js', 'reorder_queue.js', 'support_board.js', 'admin_payments_health.js', 'admin_reports.js', 'admin_link_queue.js', 'admin_wallet_credit.js', 'admin_affiliate_payouts.js', 'admin_ccr.js', 'admin_academy_stats.js', 'admin_connect_stats.js', 'admin_app_installs.js', 'admin_creator_events.js', 'admin_consultation.js'];
+let _evStaffP = null;
+window._evStaffReady = false;
+function evIsStaff() {
+  try { return !!(currentUser && (currentUser.role === 'admin' || currentUser.is_admin || currentUser.is_ccr_agent)); }
+  catch (e) { return false; }
+}
+function evLoadStaff() {
+  if (_evStaffP) return _evStaffP;
+  _evStaffP = Promise.all(EV_STAFF_JS.map(src => new Promise(done => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false;            // download together, run in this order
+    s.onload = done;
+    s.onerror = () => { console.error('Could not load ' + src); done(); };
+    document.body.appendChild(s);
+  }))).then(() => { window._evStaffReady = true; });
+  return _evStaffP;
+}
+</script>
 <script src="support_screenshots.js"></script>
 <script src="support_voice.js"></script>
-<script src="admin_shell.js"></script>
-<script src="ccr_support.js"></script>
-<script src="reorder_alternatives.js"></script>
-<script src="reorder_queue.js"></script>
-<script src="support_board.js"></script>
-<script src="admin_payments_health.js"></script>
-<script src="admin_reports.js"></script>
-<script src="admin_link_queue.js"></script>
-<script src="admin_wallet_credit.js"></script>
-<script src="admin_affiliate_payouts.js"></script>
-<script src="admin_ccr.js"></script>
 <script src="ccr_agent.js"></script>
-<script src="admin_academy_stats.js"></script>
-<script src="admin_connect_stats.js"></script>
-<script src="admin_app_installs.js"></script>
 <script src="account.js"></script>
 <!-- Must load before auth.js: auth.js boots the app, which renders Recent Orders using orderCardsHTML(). -->
 <script src="order_details.js"></script>
@@ -6000,9 +6202,8 @@ function resetDeposit() {
 <!-- Broadcasts: admin composer + the pop-up users get. Must load before auth.js (initApp() calls bcInit()). -->
 <script src="broadcasts.js"></script>
 <script src="auth.js"></script>
+<script>if (evIsStaff()) evLoadStaff();   // signed-in staff: fetch the staff scripts straight away</script>
 <script src="admin_2fa.js"></script>
-<script src="admin_creator_events.js"></script>
-<script src="admin_consultation.js"></script>
 
 <!-- ═══════════════════ CHAT WIDGET ═══════════════════ -->
 <style>

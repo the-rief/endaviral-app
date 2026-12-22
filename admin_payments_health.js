@@ -57,7 +57,7 @@ function _phRender(d) {
     <div><div style="${_phLabel}">Midnight reconciliation</div>${_phPill(p.nightly_reconciliation_enabled, 'ON', 'OFF')}</div>
     <div style="font-size:11px;color:var(--muted);max-width:360px;">Switches are Render environment variables: WALLET_TOPUP_ENABLED, REQUIRE_MPESA_RECEIPT, NIGHTLY_RECONCILIATION_ENABLED.</div></div>`;
 
-  const stats = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;">
+  const stats = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin-bottom:16px;">
     ${_phStat('Paid (24h)', st.success || 0, '#3dd44a')}
     ${_phStat('Pending (24h)', st.pending || 0)}
     ${_phStat('Failed / cancelled (24h)', (st.failed || 0) + (st.cancelled || 0) + (st.timeout || 0))}
@@ -93,7 +93,7 @@ function _phRender(d) {
       <div><div style="${_phLabel}">Last full reconciliation</div>
         <div style="font-size:13px;">Day <b>${esc(lr.day)}</b> · ran ${esc(_phWhen(lr.ran_at_eat))} · ${esc(lr.seconds)}s ${_phPill(!!lr.ok, 'ALL CLEAR', (lr.problem_count || 0) + ' PROBLEM(S)')}</div></div>
       <button class="btn-secondary" id="phRunBtn" onclick="phRunReconciliation()"><svg class=ev-i aria-hidden=true><use href=#ev-play></use></svg> Run now</button></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px;font-size:12px;color:var(--muted);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:14px;font-size:12px;color:var(--muted);">
         <div>Provider checks<br><b style="color:var(--white);font-size:18px;">${lr.polled || 0}</b></div>
         <div>Late payments recovered<br><b style="color:var(--white);font-size:18px;">${(lr.recovered_late_payments || []).length}</b></div>
         <div>Receipts back-filled<br><b style="color:var(--white);font-size:18px;">${(lr.receipts_backfilled || []).length}</b></div>
@@ -124,7 +124,7 @@ function _phRefills(rf) {
     `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid ${color(k)};color:${color(k)};">${esc(k)} · ${st[k]}</span>`).join(' ');
   return `<div style="${_phCard}margin-bottom:16px;">
     <div style="${_phLabel}"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Refills — last 7 days</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;font-size:12px;color:var(--muted);">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px;font-size:12px;color:var(--muted);">
       <div>Total<br><b style="color:var(--white);font-size:18px;">${rf.total || 0}</b></div>
       ${['customer', 'admin', 'auto'].map(k => `<div>${SRC[k]}<br><b style="color:var(--white);font-size:18px;">${src[k] || 0}</b></div>`).join('')}
     </div>
@@ -149,7 +149,7 @@ function _phAutoRefill(ar) {
   return `<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);">
     <div style="${_phLabel}"><svg class=ev-i aria-hidden=true><use href=#ev-refresh></use></svg> Auto-refill</div>
     <div style="font-size:12px;color:var(--muted);">${status}</div>
-    ${ran ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px;font-size:12px;color:var(--muted);">
+    ${ran ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px;margin-top:10px;font-size:12px;color:var(--muted);">
       ${n('Eligible', ar.eligible)}${n('Requested', ar.requested)}${n('Accepted', ar.accepted, '#3dd44a')}
       ${n('Declined', ar.declined)}${n('Stopped', ar.stopped, ar.stopped ? '#ffb347' : null)}
       ${n('Batch errors', ar.batch_errors, ar.batch_errors ? '#ff5252' : null)}${n('Customers notified', ar.customers_notified)}</div>` : ''}

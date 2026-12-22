@@ -359,7 +359,7 @@ function renderAdminCityRequests(data) {
   }
 
   const leaderboard = topCities.length ? `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-bottom:22px;">
       ${topCities.map((c, i) => `
         <div style="background:var(--card,var(--navy));border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;">
           ${i === 0 ? '<div style="position:absolute;top:-9px;right:10px;font-size:16px;"><svg class=ev-i aria-hidden=true><use href=#ev-trophy></use></svg></div>' : ''}

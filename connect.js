@@ -389,7 +389,7 @@ function _cnInjectStyles() {
     }
 
     /* ── Cards ────────────────────────────────────────────────────────── */
-    .cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+    .cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:14px;}
     .cn-card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 16px 16px 19px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;}
     .cn-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cn-accent);opacity:.75;}
     .cn-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.2);box-shadow:0 12px 28px rgba(0,0,0,.35);}
@@ -439,7 +439,7 @@ function _cnInjectStyles() {
     .cn-field textarea{resize:vertical;min-height:70px;}
 
     /* ── Per-platform follower/subscriber inputs (creator profile) ──────── */
-    .cn-cp-followers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .cn-cp-followers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px;}
     .cn-cp-follower-row{background:var(--navy);border:1px solid var(--border);border-radius:10px;padding:8px 10px;}
     .cn-cp-follower-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;}
     .cn-cp-follower-row input{width:100%;background:transparent;border:none;padding:0;color:var(--white);font-size:14px;font-family:inherit;}
@@ -585,7 +585,7 @@ function _cnInjectStyles() {
     .cn-form-card-sub{font-size:11px;color:var(--muted);margin-top:1px;}
     .cn-form-card .cn-field:last-child{margin-bottom:0;}
 
-    .cn-profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;}
+    .cn-profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:10px;}
     .cn-profile-stat{background:var(--navy);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center;}
     .cn-profile-stat-val{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:900;color:var(--white);}
     .cn-profile-stat-lbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;}
@@ -3422,7 +3422,7 @@ async function _cnRenderAdmin(target) {
         <div class="cn-form-card-icon"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg></div>
         <div><div class="cn-form-card-title">Marketplace Stats</div></div>
       </div>
-      <div id="cnAdminStats" class="cn-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));"><div class="cn-empty">Loading…</div></div>
+      <div id="cnAdminStats" class="cn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));"><div class="cn-empty">Loading…</div></div>
     </div>
 
     <div class="cn-form-card">

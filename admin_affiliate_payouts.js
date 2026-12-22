@@ -210,7 +210,7 @@ function _affAdminBuildStats() {
   const el = document.createElement('div');
   el.innerHTML = `
     <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg> PROGRAMME OVERVIEW</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px;margin-bottom:28px;">
       ${cards.map(c => `
         <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;">
           <div style="font-size:20px;margin-bottom:6px;">${c.icon}</div>
@@ -659,7 +659,7 @@ async function adminLoadAffiliateReferrals(search = '') {
     const totalOrders     = referrals.reduce((s, r) => s + (r.order_count || 0), 0);
 
     const summaryHtml = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:12px;margin-bottom:20px;">
         <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;">
           <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px;">TOTAL REFERRED</div>
           <div style="font-size:26px;font-weight:900;color:var(--white);">${total}</div>
@@ -932,7 +932,7 @@ function _affProfileRenderHeader(a) {
           </div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:16px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:12px;margin-top:16px;">
         <div><div style="font-size:10px;color:var(--muted);letter-spacing:1px;">REFERRALS</div><div style="font-size:18px;font-weight:800;">${(a.total_referrals||0).toLocaleString()}</div></div>
         <div><div style="font-size:10px;color:var(--muted);letter-spacing:1px;">REF. SPEND</div><div style="font-size:18px;font-weight:800;">${fmtKES(a.referral_spend_kes||0)}</div></div>
         <div><div style="font-size:10px;color:var(--muted);letter-spacing:1px;">TOTAL EARNED</div><div style="font-size:18px;font-weight:800;color:var(--green);">${fmtKES(a.total_earned_kes||0)}</div></div>

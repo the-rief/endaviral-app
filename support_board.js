@@ -344,4 +344,6 @@ async function sbResolveAllAutomatic() {
 }
 
 // first paint of the (still hidden) tab bar so it is never empty
-document.addEventListener('DOMContentLoaded', () => { sbRenderTabs(); sbApplyLayout(); });
+// Loaded on demand for staff, so the page may already be ready.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { sbRenderTabs(); sbApplyLayout(); });
+else { sbRenderTabs(); sbApplyLayout(); }

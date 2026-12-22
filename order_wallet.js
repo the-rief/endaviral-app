@@ -116,9 +116,9 @@
     const btn = document.getElementById('placeOrderBtn');
     if (!btn || btn.classList.contains('loading')) return;
     const p = window.walletPayInfo();
-    if (p.method !== 'mpesa' && p.mpesa === 0 && _cost > 0) btn.textContent = 'PAY WITH WALLET';
-    else if (p.method === 'wallet_mpesa') btn.textContent = `PAY ${_kes(p.mpesa)} & ORDER`;
-    else btn.textContent = 'PAY & ORDER';
+    if (p.method !== 'mpesa' && p.mpesa === 0 && _cost > 0) btn.textContent = `Pay ${_kes(_cost)} with Wallet`;
+    else if (p.method === 'wallet_mpesa') btn.textContent = `Pay ${_kes(p.mpesa)} by M-Pesa`;
+    else btn.textContent = _cost > 0 ? `Pay ${_kes(_cost)} & order` : 'Pay & order';
   };
 
   window.walletPick = function (m) { _choice = m; _render(); };
@@ -138,11 +138,11 @@
     const w = _split(cost, 'wallet'), wm = _split(cost, 'wallet_mpesa');
     const opt = (id, title, sub, ok) => `<button type="button" class="wp-opt ${cur === id ? 'on' : ''}" ${ok ? '' : 'disabled'} onclick="walletPick('${id}')">
         <span class="wp-dot"></span><span><div class="wp-t">${title}</div><div class="wp-s">${sub}</div></span></button>`;
-    let html = `<div class="wp-box"><div class="wp-head"><svg class=ev-i aria-hidden=true><use href=#ev-card></use></svg> YOUR WALLET <b>${_kes(bal)}</b></div>`;
+    let html = `<div class="wp-box"><div class="wp-head"><svg class=ev-i aria-hidden=true><use href=#ev-card></use></svg> Your wallet <b>${_kes(bal)}</b></div>`;
     html += opt('wallet', 'Pay with Wallet',
       w.ok ? `Pays the full ${_kes(cost)}.` : `Not enough (${_e(w.why)}).`, w.ok);
     if (bal < cost) {
-      html += opt('wallet_mpesa', '+ 📱 Wallet + M-Pesa',
+      html += opt('wallet_mpesa', 'Wallet + M-Pesa',
         wm.ok ? `${_kes(wm.wallet)} from Wallet + ${_kes(wm.mpesa)} M-Pesa.` : `Not available for this amount.`, wm.ok);
     }
     html += opt('mpesa', 'M-Pesa only', `Pay ${_kes(cost)} by M-Pesa.`, true);

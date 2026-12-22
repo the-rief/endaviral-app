@@ -534,7 +534,7 @@ async function loadBusinessUnitsGlance(force = false) {
 
   el.innerHTML = `
     ${warnBanner}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:18px;">
       <div style="background:rgba(255,112,67,.08);border:1px solid rgba(255,112,67,.2);border-radius:12px;padding:14px 16px;">
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--orange);margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg> Cost of Growth</div>
         <div style="font-size:20px;font-weight:900;color:var(--white);">${fmtKES(totalPartnerCost)}</div>
@@ -546,7 +546,7 @@ async function loadBusinessUnitsGlance(force = false) {
         <div style="font-size:10px;color:var(--muted);margin-top:2px;">Connect + Academy, all-time</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;">
       ${_bizUnitCard({
         icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', title: 'Affiliates', tabName: 'affiliate-payouts',
         lines: [
@@ -1079,7 +1079,7 @@ function _chcBuildSkeleton(root) {
       #ap-stats .chc-nav-btn { background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:10px; padding:8px 16px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s ease; white-space:nowrap; }
       #ap-stats .chc-nav-btn:hover { color:var(--white); border-color:rgba(255,255,255,.25); }
       #ap-stats .chc-nav-btn.active { background:var(--green); color:#04140a; border-color:var(--green); }
-      #ap-stats .chc-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+      #ap-stats .chc-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:14px; }
       #ap-stats .chc-section { display:none; }
       #ap-stats .chc-section.active { display:block; animation:chcFadeIn .25s ease; }
       @keyframes chcFadeIn { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:translateY(0);} }
@@ -1630,7 +1630,7 @@ function _chcMoneyPlanningPanels() {
   return `
     ${_chcPanel({
       title: 'Affiliate Cost — All Time', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', body: `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:14px;">
         <div><div style="font-size:22px;font-weight:800;color:var(--white);">${fmtKES(ai.total_commission_owed_kes || 0)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Total owed to affiliates (accrued)</div></div>
         <div><div style="font-size:22px;font-weight:800;color:var(--white);">${fmtKES(ai.total_commission_paid_kes || 0)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Already paid out</div></div>
         <div><div style="font-size:22px;font-weight:800;color:var(--orange);">${fmtKES((ai.total_commission_owed_kes || 0) - (ai.total_commission_paid_kes || 0))}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Accrued but not yet paid</div></div>
@@ -1873,7 +1873,7 @@ function _mfTitanBody(ledger, titanKesThisPeriod) {
     </div>`).join('') : `<div style="font-size:11.5px;color:var(--muted);padding:6px 0;">No contributions logged yet.</div>`;
 
   return `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:14px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-bottom:14px;">
       <div><div style="font-size:22px;font-weight:800;color:var(--white);">${fmtKES(funded)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Funded so far</div></div>
       <div><div style="font-size:22px;font-weight:800;color:var(--white);">${target ? fmtKES(target) : '\u2014 not set'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Target</div></div>
       <div><div style="font-size:22px;font-weight:800;color:var(--blue);">${target ? fmtKES(Math.max(0, target - funded)) : '\u2014'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Remaining</div></div>
@@ -2546,7 +2546,7 @@ function _chcRenderGrowth() {
       title: 'New Users per Day', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-user></use></svg>', body: `
         <div style="font-size:18px;font-weight:800;color:var(--white);margin-bottom:8px;">${g.this_week ? g.this_week.new_users : 0}<span style="font-size:11px;color:var(--muted);font-weight:600;"> /7d</span> ${_growthBadge(g.users_wow_pct)}</div>
         ${usersChart}` })}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;">
       <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;">
         <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;"><svg class=ev-i aria-hidden=true><use href=#ev-compass></use></svg> Order Status Funnel · customer orders (${_chc.trendsDays}d)</div>
         ${funnelHtml}
@@ -2679,7 +2679,7 @@ function _chcRenderServices() {
         ${sampleHtml}
       </div>`;
     }).join('');
-    catSection = _chcPanel({ title: 'Geo-Targeted Services by Category', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-globe></use></svg>', body: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">${catGrid}</div>` });
+    catSection = _chcPanel({ title: 'Geo-Targeted Services by Category', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-globe></use></svg>', body: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;">${catGrid}</div>` });
   }
 
   el.innerHTML = `${summaryKpis}${catSection}`;
@@ -2873,7 +2873,7 @@ function _chcRenderUnits() {
 
   el.innerHTML = `
     ${mixSection}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;">
       ${cards.join('')}
     </div>`;
 }
@@ -3930,8 +3930,9 @@ function _odmLinkMode() {
   if (inp) { inp.style.display = isNew ? 'block' : 'none'; if (isNew) inp.focus(); }
 }
 
-async function odmSubmitReorder() {
+async function odmSubmitReorder(override) {
   if (!_odmRe) return;
+  override = override === true;
   const msg = document.getElementById('odmReMsg');
   const btn = document.getElementById('odmReGo');
   const isNew = document.querySelector('input[name="odmReLink"]:checked')?.value === 'new';
@@ -3949,11 +3950,12 @@ async function odmSubmitReorder() {
   const cached = (typeof _adminOrdersCache !== 'undefined' && _adminOrdersCache[_odmRe.orderId]) || _supportOrdersCache[_odmRe.orderId] || {};
   const prevN = Math.max((_odmRe.info.previous || []).length, (cached.reordered || []).length,
                          _odmRe.info.queue_task && _odmRe.info.queue_task.status === 'reordered' ? 1 : 0);
-  if (prevN && !confirm(`This order was already reordered ${prevN}×. Place another free reorder?`)) return;
+  if (prevN && !override && !confirm(`This order was already reordered ${prevN}×. Place another free reorder?`)) return;
 
   const body = { quantity: qty };
   if (isNew) body.link = link; else body.use_original_link = true;
   if (alt) body.service_id = Number(alt.service);
+  if (override) body.override = true;
   if (btn) { btn.disabled = true; btn.textContent = 'Sending to provider…'; }
   try {
     const r = await api(`/reorders/order/${encodeURIComponent(_odmRe.orderId)}/manual`, { method: 'POST', body: JSON.stringify(body) });
@@ -3977,6 +3979,14 @@ async function odmSubmitReorder() {
     if (rsvcIsServiceGoneError(e)) {
       _odmServiceGone(alt ? String(alt.service) : null);
       say('The provider no longer has ' + (alt ? 'that replacement service' : 'this service') + ' — pick a similar one below and place the reorder again.');
+      return;
+    }
+    // Admins can overrule the free-reorder rules (unpaid, refunded, wallet-paid, free order…)
+    if (!override && e.status === 409 && currentUser && currentUser.is_admin && msg) {
+      msg.innerHTML = `<span style="color:#ff8a80;">${esc(e.message || 'Reorder refused')}</span>
+        <div style="margin-top:8px;"><button class="action-btn" style="border-color:#ffb74d;color:#ffb74d;"
+          onclick="if(confirm('Place this reorder anyway? It skips the free-reorder rules and is logged under your name.')) odmSubmitReorder(true)">
+          Place anyway (admin)</button></div>`;
       return;
     }
     say('' + esc(e.message || 'Reorder failed'));
@@ -5360,9 +5370,12 @@ async function saleEndNow() {
     const hit = hitTest(e.target);
     if (!hit) return;
     s = { ...hit, x0: t.clientX, y0: t.clientY, lock: null, armed: false, icon: null };
+    watchMove(true);
   }, { passive: true });
 
-  document.addEventListener('touchmove', (e) => {
+  // Non-passive only while a swipe could start on a chat bubble: a page-wide
+  // non-passive touchmove made every scroll wait for the app's JavaScript (felt frozen).
+  const onMove = (e) => {
     if (!s) return;
     if (e.touches.length !== 1) { finish(false); return; }
     const t = e.touches[0];
@@ -5400,8 +5413,15 @@ async function saleEndNow() {
     s.icon.style.background = armed ? 'rgba(61,212,74,.32)' : 'rgba(61,212,74,.16)';
     if (armed && !s.armed && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
     s.armed = armed;
-  }, { passive: false });
+  };
+  let _moveOn = false;
+  const watchMove = (on) => {
+    if (on === _moveOn) return;
+    _moveOn = on;
+    if (on) document.addEventListener('touchmove', onMove, { passive: false });
+    else document.removeEventListener('touchmove', onMove, { passive: false });
+  };
 
-  document.addEventListener('touchend', () => finish(true), { passive: true });
-  document.addEventListener('touchcancel', () => finish(false), { passive: true });
+  document.addEventListener('touchend', () => { finish(true); watchMove(false); }, { passive: true });
+  document.addEventListener('touchcancel', () => { finish(false); watchMove(false); }, { passive: true });
 })();

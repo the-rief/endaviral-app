@@ -275,5 +275,7 @@
   window.addEventListener('resize', syncTopOffset, { passive: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  window.addEventListener('load', () => { _wrapLater(); syncTopOffset(); });
+  // Loaded on demand for staff: the page may have finished loading already.
+  if (document.readyState === 'complete') setTimeout(() => { _wrapLater(); syncTopOffset(); }, 0);
+  else window.addEventListener('load', () => { _wrapLater(); syncTopOffset(); });
 })();
