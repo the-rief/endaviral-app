@@ -3982,7 +3982,7 @@ async function odmSubmitReorder(override) {
       return;
     }
     // Admins can overrule the free-reorder rules (unpaid, refunded, wallet-paid, free order…)
-    if (!override && e.status === 409 && currentUser && currentUser.is_admin && msg) {
+    if (!override && e.status === 409 && currentUser && (currentUser.role === 'admin' || currentUser.is_admin) && msg) {
       msg.innerHTML = `<span style="color:#ff8a80;">${esc(e.message || 'Reorder refused')}</span>
         <div style="margin-top:8px;"><button class="action-btn" style="border-color:#ffb74d;color:#ffb74d;"
           onclick="if(confirm('Place this reorder anyway? It skips the free-reorder rules and is logged under your name.')) odmSubmitReorder(true)">
