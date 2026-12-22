@@ -1359,7 +1359,13 @@ tbody td{padding:13px 16px;font-size:14px;}
 .om-tips-tap{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);}
 .om-tips summary::-webkit-details-marker{display:none;}
 .om-tips[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;}
-.om-tips[open] .om-tips-tap{display:none;}
+.om-tips-tap{display:inline-flex;align-items:center;gap:4px;}
+.om-tips-chev{width:16px;height:16px;transition:transform .2s;}
+.om-tips[open] .om-tips-chev{transform:rotate(180deg);}
+.om-tt-close{display:none;}
+.om-tips[open] .om-tt-open{display:none;}
+.om-tips[open] .om-tt-close{display:inline;}
+.om-tips-ok{display:block;width:100%;margin-top:12px;padding:11px;border-radius:10px;border:1px solid rgba(255,152,0,.5);background:rgba(255,152,0,.1);color:#ff9800;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
 .om-tips-body{margin-top:0;border-top:0 !important;border-top-left-radius:0 !important;border-top-right-radius:0 !important;padding:12px;background:var(--navy);border:1px solid var(--border);border-radius:8px;font-size:12px;line-height:1.8;color:var(--muted);}
 #placeOrderBtn{text-transform:none;letter-spacing:0;}
 /* Admin section nav (.admin-tab etc.) lives in admin_shell.css */
@@ -1775,7 +1781,7 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="lp-hero-text">
         <h1 class="lp-hero-h1">Grow. Learn. <em>Earn</em> with <em>EndaViral</em></h1>
 
-        <p class="lp-hero-sub">EndaViral is Kenya’s all-in-one Creator Growth Platform. Grow your social media followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace.</p>
+        <p class="lp-hero-sub">EndaViral is Kenya’s all-in-one Creator Growth Platform. Grow your social media followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace — all in one, paid via M-Pesa.</p>
         <div class="lp-auth-card" id="loginBox">
           <div class="lp-auth-card-header">
             <div class="lp-auth-card-logo"><img src="EndaViral_logo_transparent.png" alt="EndaViral" onerror="this.style.display='none'"/></div>
@@ -3914,21 +3920,20 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div id="omWalletPay"></div>
       <div class="modal-field"><label>M-Pesa phone number</label><div class="phone-flag"><span class="flag"><img class="ev-flag" src="/icons/flags/ke.svg" alt="Kenya"></span><input type="tel" id="omPhone" placeholder="07XX XXX XXX"/></div></div>
       <details class="order-tips om-tips">
-        <summary><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> Before you pay, read this <span class="om-tips-tap">Tap to open</span></summary>
+        <summary><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> Before you pay, read this <span class="om-tips-tap"><span class="om-tt-open">Tap to open</span><span class="om-tt-close">Tap to close</span><svg class="om-tips-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
         <div class="om-tips-body">
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Make sure your profile or post is <strong style="color:var(--white);">public</strong> — private accounts cannot receive orders.</div>
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> <strong style="color:var(--white);">Double-check your link</strong> — if the link is wrong, the order goes to the wrong account and there is NO REFUND.</div>
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Do not delete the post or change your username while an order is running.</div>
           <div style="margin-bottom:10px;"><svg class=ev-i aria-hidden=true><use href=#ev-alert></use></svg> Once payment is confirmed, the order starts and <strong style="color:var(--white);">cannot be CANCELLED.</strong> If it fails or is only partly delivered, we refund the missing part to your Wallet.</div>
           <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
-            <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-hourglass></use></svg> <strong style="color:var(--white);">"Instant"</strong> means the order starts instantly — not that it finishes immediately.</div>
             <div><svg class=ev-i aria-hidden=true><use href=#ev-trending-down></use></svg> We have Cheap and Expensive Services. The prices vary based on the service quality and delivery time.</div>
           </div>
           <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
           <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Be Realistic. If you have 100 followers, don't buy 50K — it looks fake & will drop fast, putting your account at risk.</div>
-          <div style="margin-bottom:6px;"><svg class=ev-i aria-hidden=true><use href=#ev-arrow-right></use></svg> Place smaller amounts and let one order finish before starting another.</div>
           <div style="color:var(--green);font-weight:600;"><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg> Following these basics for results to last longer and look natural.</div>
           </div>
+          <button type="button" class="om-tips-ok" onclick="omTipsClose(this)">Got it, close</button>
         </div>
       </details>
       <div class="modal-actions">
@@ -5497,10 +5502,18 @@ function omQtyPicksSync() {
   document.querySelectorAll('#omQtyPicks .om-pick').forEach(b => b.classList.toggle('on', Number(b.dataset.q) === v));
 }
 
+// "Got it, close" at the bottom of "Before you pay, read this": fold it and bring the pay button back into view.
+function omTipsClose(btn) {
+  const d = btn.closest('details');
+  if (!d) return;
+  d.open = false;
+  (document.getElementById('placeOrderBtn') || d).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
 function openOrderModal(svc) {
   currentSvc = svc;
   const name = svc.name || svc.service_name || '';
   document.getElementById('omTitle').textContent = 'Place order';
+  document.querySelectorAll('#orderModal .om-tips').forEach(d => { d.open = false; });
   const _clean = svcCleanTitle(name);
   document.getElementById('omSub').innerHTML = `<div class="om-svc">${esc(_clean.title)}</div>`
     + (_clean.chips.length ? `<div class="om-chips">${_clean.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : '')
