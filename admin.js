@@ -302,9 +302,9 @@ function renderAdminServices() {
         const rate = parseFloat(s.rate || s.price || 0);
         const rateColor = rate < minRateKes || rate > maxRateKes ? 'var(--blue)' : 'var(--green)';
         return `
-        <tr style="${!isActive ? 'opacity:0.5;' : ''}">
+        <tr class="asvc-row" style="${!isActive ? 'opacity:0.5;' : ''}" onclick="if(!event.target.closest('button'))adminSvcDetail('${svcId}')" title="Tap for full details">
           <td style="color:var(--muted);font-size:12px;">${svcId}</td>
-          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;">${esc(s.name||'—')}</td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;"><span class="asvc-name">${esc(s.name||'—')}</span></td>
           <td style="font-size:12px;">${esc(s.category||'—')}</td>
           <td style="color:${rateColor};font-family:'Montserrat',sans-serif;font-size:16px;">${fmtKES(rate)}</td>
           <td style="${parseInt(s.min||0) > minQtyLimit ? 'color:var(--orange);font-weight:700;' : ''}">${parseInt(s.min||0).toLocaleString()}</td>
@@ -2990,6 +2990,98 @@ async function syncServices() {
   finally { btn.textContent = '⟳ Sync & Apply'; btn.disabled = false; }
 }
 
+/* ── Admin → Services: full details of one service (tap a row) ───────────── */
+function adminSvcDetail(svcId) {
+  const s = _adminAllSvcs.find(x => String(x.service ?? x.id) === String(svcId));
+  if (!s) return;
+  let ov = document.getElementById('asvcOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'asvcOverlay';
+    ov.className = 'asvc-ov';
+    ov.addEventListener('click', e => { if (e.target === ov) adminSvcClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') adminSvcClose(); });
+    document.body.appendChild(ov);
+    const st = document.createElement('style');
+    st.textContent = `
+      .asvc-row{cursor:pointer;} .asvc-row:hover td{background:rgba(255,255,255,.03);} .asvc-row:hover .asvc-name{color:var(--green);}
+      .asvc-ov{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;}
+      .asvc-ov.open{display:flex;}
+      .asvc-box{background:var(--card,#161b22);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:18px;position:relative;}
+      .asvc-x{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.06);border:0;border-radius:50%;width:32px;height:32px;color:var(--white);cursor:pointer;}
+      .asvc-name-full{font-size:15px;font-weight:700;color:var(--white);line-height:1.45;padding-right:36px;word-break:break-word;}
+      .asvc-meta{font-size:12px;color:var(--muted);margin-top:6px;}
+      .asvc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+      .asvc-tags span{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);}
+      .asvc-tags .ok{color:var(--green);border-color:rgba(61,212,74,.35);} .asvc-tags .no{color:#ff8a80;border-color:rgba(255,138,128,.3);}
+      .asvc-h{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 8px;}
+      .asvc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+      .asvc-cell{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px;}
+      .asvc-cell b{display:block;font-size:15px;color:var(--white);margin-top:3px;font-family:'Montserrat',sans-serif;}
+      .asvc-cell small{font-size:11px;color:var(--muted);}
+      .asvc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+    `;
+    document.head.appendChild(st);
+  }
+  const id = esc(String(s.service ?? s.id));
+  const isActive = s.is_active !== false;
+  const rate = Number(s.rate || 0), cost = s.cost_kes != null ? Number(s.cost_kes) : null;
+  const usd = s.rate_usd != null ? Number(s.rate_usd) : null;
+  const profit = cost != null ? rate - cost : null;
+  const margin = cost != null && rate > 0 ? Math.round(100 * (rate - cost) / rate) : null;
+  const min = Number(s.min || 0), max = Number(s.max || 0);
+  const plat = typeof getPlatformKey === 'function' ? getPlatformKey(s) : '';
+  const platLabel = plat && typeof getPlatformDef === 'function' ? getPlatformDef(plat).label : '';
+  const kind = typeof svcLinkKind === 'function' ? svcLinkKind(s) : '';
+  const linkWord = { profile: 'Profile / page / channel link', post: 'Link to one post or video', live: 'Live-stream link' }[kind] || '—';
+  const tierM = /\b(elite|medium|basic)\b/i.exec(s.name || '') || (/\uD83D\uDD35/.test(s.name) ? ['', 'Elite'] : /\uD83D\uDFE2/.test(s.name) ? ['', 'Medium'] : /\uD83D\uDFE1/.test(s.name) ? ['', 'Basic'] : null);
+  const flags = Array.isArray(s.flags) ? s.flags : [];
+  const yesNo = (on, yes, no) => `<span class="${on ? 'ok' : 'no'}">${on ? yes : no}</span>`;
+  const vis = s.admin_override === 'hidden' ? 'Hidden by you (stays hidden after syncs)'
+    : s.admin_override === 'shown' ? 'Shown by you (stays shown after syncs)'
+    : isActive ? 'Shown (automatic: passes your sync filters)' : 'Hidden (automatic: blocked by your sync filters)';
+  const per = n => fmtKES(n);
+  ov.innerHTML = `<div class="asvc-box" role="dialog" aria-modal="true">
+    <button class="asvc-x" onclick="adminSvcClose()" aria-label="Close"><svg class=ev-i aria-hidden=true><use href=#ev-x></use></svg></button>
+    <div class="asvc-name-full">${esc(s.name || '—')}</div>
+    <div class="asvc-meta">#${id} · ${esc(s.category || '—')}${platLabel ? ' · ' + esc(platLabel) : ''} · ${esc(s.type || 'Default')}</div>
+    <div class="asvc-tags">
+      ${yesNo(isActive, 'Shown to customers', 'Hidden from customers')}
+      ${yesNo(!!s.refill, 'Refill', 'No refill')}
+      ${yesNo(!!s.cancel, 'Can cancel', 'No cancel')}
+      ${s.dripfeed ? '<span class="ok">Slow delivery</span>' : ''}
+      ${tierM ? `<span>${esc(tierM[1][0].toUpperCase() + tierM[1].slice(1).toLowerCase())} tier</span>` : ''}
+      ${flags.map(f => `<span>${esc(String(f).replace(/_/g, ' '))}</span>`).join('')}
+    </div>
+    <div class="asvc-h">Price per 1,000</div>
+    <div class="asvc-grid">
+      <div class="asvc-cell"><small>Customer pays</small><b style="color:var(--green);">${per(rate)}</b></div>
+      <div class="asvc-cell"><small>Your cost</small><b>${cost != null ? per(cost) : '—'}</b>${usd != null ? `<small>Supplier: $${usd.toFixed(4)}</small>` : ''}</div>
+      <div class="asvc-cell"><small>Profit</small><b style="color:${profit != null && profit < 0 ? '#ff8a80' : 'var(--white)'};">${profit != null ? per(profit) : '—'}</b></div>
+      <div class="asvc-cell"><small>Margin</small><b>${margin != null ? margin + '%' : '—'}</b></div>
+    </div>
+    <div class="asvc-h">Order limits</div>
+    <div class="asvc-grid">
+      <div class="asvc-cell"><small>Minimum</small><b>${min.toLocaleString()}</b><small>${per(rate * min / 1000)}</small></div>
+      <div class="asvc-cell"><small>Maximum</small><b>${max.toLocaleString()}</b><small>${per(rate * max / 1000)}</small></div>
+    </div>
+    <div class="asvc-h">Customer pastes</div>
+    <div class="asvc-cell" style="font-size:13px;color:var(--white);">${esc(linkWord)}</div>
+    <div class="asvc-h">Visibility</div>
+    <div class="asvc-cell" style="font-size:13px;color:var(--white);">${esc(vis)}</div>
+    <div class="asvc-acts">
+      <button class="action-btn" onclick="navigator.clipboard.writeText('${id}').then(()=>toast('Service ID copied','success'))">Copy ID</button>
+      <button class="action-btn" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(s.name || ''))}).then(()=>toast('Name copied','success'))">Copy name</button>
+      ${isActive && typeof openOrderModal === 'function' ? `<button class="action-btn" onclick="adminSvcClose();openOrderModal(_adminAllSvcs.find(x=>String(x.service ?? x.id)==='${id}'))">See customer order form</button>` : ''}
+      <button class="action-btn" onclick="adminSvcClose();toggleSvcVisibility('${id}','${isActive}')">${isActive ? 'Hide' : 'Show'}</button>
+      ${s.admin_override === 'hidden' || s.admin_override === 'shown' ? `<button class="action-btn" onclick="adminSvcClose();resetSvcVisibility('${id}')">Auto</button>` : ''}
+      <button class="action-btn danger" onclick="adminSvcClose();deleteSvc('${id}')"><svg class=ev-i aria-hidden=true><use href=#ev-trash></use></svg> Delete</button>
+    </div>
+  </div>`;
+  ov.classList.add('open');
+}
+function adminSvcClose() { document.getElementById('asvcOverlay')?.classList.remove('open'); }
+
 async function toggleSvcVisibility(svcId, currentlyActive) {
   const isActive = currentlyActive === 'true';
   try {
@@ -3147,6 +3239,53 @@ async function autoCloseStaleSupportThreads() {
 // same conversation stays open (a reply re-renders without losing them).
 let _supEarlier = { threadId: null, msgs: [], hasMore: null };
 
+/* WhatsApp-style edit of a sent staff text (your own; full admins any staff text), within the window. */
+function supCanEdit(m, minutes) {
+  if (!m || !m.id || m.sender !== 'admin' || m.is_bot || m.attachment || !m.created_at) return false;
+  const me = (typeof currentUser !== 'undefined' && currentUser) || null;
+  if (!me || !(m.sender_id === me.id || me.role === 'admin' || me.is_admin)) return false;
+  return Date.now() - new Date(m.created_at).getTime() < (minutes || 15) * 60000;
+}
+function supEditMsg(id) {
+  const m = _supMsgById[id];
+  const wrap = document.querySelector(`#adminMsgArea .sup-msg[data-msg-id="${CSS.escape(id)}"]`);
+  const bubble = wrap && wrap.querySelector('.ev-msg-bubble');
+  if (!m || !bubble || wrap.querySelector('.sup-edit-box')) return;
+  bubble.style.display = 'none';
+  const box = document.createElement('div');
+  box.className = 'sup-edit-box';
+  box.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:6px;';
+  wrap.style.width = '68%';
+  box.innerHTML = `<textarea style="width:100%;box-sizing:border-box;min-height:110px;background:#0f1a2b;border:1px solid #2e7d32;border-radius:12px;color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;line-height:1.5;padding:10px 12px;resize:vertical;"></textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;">
+      <button type="button" class="action-btn" data-act="cancel">Cancel</button>
+      <button type="button" class="action-btn" data-act="save" style="background:var(--green);color:#000;border-color:var(--green);">Save</button>
+    </div>`;
+  bubble.after(box);
+  const ta = box.querySelector('textarea');
+  ta.value = m.body || '';
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  const close = () => { box.remove(); bubble.style.display = ''; wrap.style.width = ''; };
+  box.querySelector('[data-act=cancel]').onclick = close;
+  ta.addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save(); });
+  const save = async () => {
+    const body = ta.value.trim();
+    if (!body) { toast("The message can't be empty", 'error'); return; }
+    if (body === (m.body || '').trim()) { close(); return; }
+    const btn = box.querySelector('[data-act=save]'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api(`/support/admin/threads/${encodeURIComponent(activeSupportThreadId)}/messages/${encodeURIComponent(id)}`,
+                { method: 'PATCH', body: JSON.stringify({ body }) });
+      toast('Message edited. The customer sees the new text.', 'success');
+      openSupportThread(activeSupportThreadId, { keepScroll: true, keepEarlier: true });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Save';
+      toast(e.message || 'Could not edit the message', 'error');
+    }
+  };
+  box.querySelector('[data-act=save]').onclick = save;
+}
+
 async function openSupportThread(threadId, opts) {
   opts = opts || {};
   if (!opts.keepEarlier || _supEarlier.threadId !== threadId) _supEarlier = { threadId, msgs: [], hasMore: null };
@@ -3226,6 +3365,8 @@ async function openSupportThread(threadId, opts) {
       const formatted = quote + tag + shot + ((shot && (['📷 Screenshot', 'Screenshot'].includes(m.body || '') || /^🎤 Voice note \(\d+:\d\d\)$/.test(m.body || ''))) ? '' : supLinkifyOrderRefs(safeBody.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')).replace(/\n/g,'<br>'));
       const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}) : '';
       const replyBtn = m.id ? ` · <a class="sup-reply-link" href="javascript:void(0)" onclick="supportReplyTo('${esc(m.id)}')" title="Reply to this message" style="color:#7fe08b;text-decoration:none;font-weight:700;">Reply</a>` : '';
+      const editBtn = supCanEdit(m, t.edit_minutes) ? ` · <a class="sup-edit-link" href="javascript:void(0)" onclick="supEditMsg('${esc(m.id)}')" title="Fix this message" style="color:#7fe08b;text-decoration:none;font-weight:700;">Edit</a>` : '';
+      const editedMark = m.edited_at ? ' · edited' : '';
       if (m.sender === 'user' && (m.body || '').startsWith('🚨 Automatic')) {
         return `<div class="sup-msg sup-msg-sys" data-msg-id="${esc(m.id || '')}" style="align-self:center;max-width:78%;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.25);border-radius:10px;padding:8px 12px;font-size:11.5px;color:#ffd08a;line-height:1.5;">
           <div class="ev-msg-bubble" style="all:unset;display:block;">${formatted}</div><div style="font-size:10px;color:#93a3ba;margin-top:4px;text-align:right;">System report · ${time}</div></div>`;
@@ -3238,7 +3379,7 @@ async function openSupportThread(threadId, opts) {
       const who = isAdmin ? (m.is_bot ? 'Automatic' : (m.sender_id && currentUser && m.sender_id === currentUser.id ? 'You' : 'Staff')) : '';
       return `<div class="sup-msg"${m.is_bot ? '' : ' data-ugc'} data-msg-id="${esc(m.id || '')}" style="align-self:${isAdmin ? 'flex-end' : 'flex-start'};max-width:68%;display:flex;flex-direction:column;align-items:${isAdmin ? 'flex-end' : 'flex-start'};gap:4px;">
         <div class="ev-msg-bubble" style="${bubble}padding:10px 12px;font-size:13px;line-height:1.5;word-break:break-word;">${formatted}</div>
-        <div class="sup-msg-meta" style="font-size:10.5px;color:#93a3ba;">${who ? esc(who) + ' · ' : ''}${time}${replyBtn}</div>
+        <div class="sup-msg-meta" style="font-size:10.5px;color:#93a3ba;">${who ? esc(who) + ' · ' : ''}${time}${editedMark}${replyBtn}${editBtn}</div>
       </div>`;
     }
 
@@ -4635,7 +4776,7 @@ function _ttMsgHtml(m, userInitial) {
     ${avatar}
     <div>
       <div class="tt-bubble">${quote}${_msgTagHtml(m)}${shot}${body}</div>
-      <div class="tt-time">${senderName ? senderName + ' · ' : ''}${time}${replyBtn}</div>
+      <div class="tt-time">${senderName ? senderName + ' · ' : ''}${time}${m.edited_at ? ' · edited' : ''}${replyBtn}</div>
     </div>
   </div>`;
 }
