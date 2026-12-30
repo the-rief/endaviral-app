@@ -24,6 +24,8 @@ function adminTab(tab, el) {
   if (tab === 'allorders') loadAdminOrders();
   if (tab === 'services-mgmt') { loadAdminServices(); loadSavedPricingSettings(); loadServiceSyncStatus(); saleLoad(); }
   if (tab === 'stats') { loadAdminCommandCenter(); }
+  if (tab === 'analytics') { if (typeof loadAdminAnalytics === 'function') loadAdminAnalytics('business'); }
+  if (tab === 'user-analytics') { if (typeof loadAdminAnalytics === 'function') loadAdminAnalytics('users'); }
   if (tab === 'providers') loadAdminProviders();
   if (tab === 'support') openAdminSupportTab();
   if (tab === 'create-order') initAdminCreateOrder();
@@ -823,11 +825,11 @@ const _chc = {
   engagementDays: 14,
   reserveDays: 30,
   // Money Flow tab state — period toggle + the 45/20/20/15 allocation split
-  // (Owner Pay/Titan, Panel Balance & Growth, Operating Expenses, Tax
+  // (Owner Pay, Panel Balance & Growth, Operating Expenses, Tax
   // Reserve) requested for the profit-allocation view. Independent of the
   // Profit First inputs below, which power the separate Owner Draw panel.
   mfPeriod: 'weekly',
-  mfTitanPct: 45,
+  mfOwnerPct: 45,
   mfGrowthPct: 20,
   mfOpexPct: 20,
   mfTaxPct: 15,
@@ -875,7 +877,7 @@ async function loadAdminCommandCenter(force = false) {
     api('/affiliate/admin/affiliates?limit=500'),                  // 10
     api('/admin/ccr/agents'),                                      // 11
     api(`/admin/stats/platforms?days=${_chc.trendsDays}`),         // 12
-    api('/admin/allocations/titan'),                                // 13
+    Promise.resolve(null),                                         // 13 (Project Titan removed)
     api('/admin/allocations/owner-pay'),                            // 14
     api('/admin/allocations/expenses'),                             // 15
     api('/admin/allocations/panel-growth'),                         // 16
@@ -891,7 +893,7 @@ async function loadAdminCommandCenter(force = false) {
   ]);
   const [snap, stats, breakdown, revenue, trends, engagement,
          connectStats, connectRevenue, academyStats, academyRevenue,
-         affiliates, ccrAgents, platforms, titan, ownerPay, expenses, panelGrowth, taxReserve, outcomes, orderKinds, upsellStats, recStats,
+         affiliates, ccrAgents, platforms, _removedTitan, ownerPay, expenses, panelGrowth, taxReserve, outcomes, orderKinds, upsellStats, recStats,
          operations, walletCredit, consultations, freeOrders] = results;
   _chc.data.snapshot   = snap.status === 'fulfilled' ? snap.value : null;
   _chc.data.stats      = stats.status === 'fulfilled' ? stats.value : null;
@@ -906,7 +908,6 @@ async function loadAdminCommandCenter(force = false) {
   _chc.data.affiliates      = affiliates.status === 'fulfilled' ? (affiliates.value?.affiliates || affiliates.value || []) : null;
   _chc.data.ccrAgents       = ccrAgents.status === 'fulfilled' ? (ccrAgents.value || []) : null;
   _chc.data.platforms       = platforms.status === 'fulfilled' ? platforms.value : null;
-  _chc.data.titan           = titan.status === 'fulfilled' ? titan.value : null;
   _chc.data.ownerPay        = ownerPay.status === 'fulfilled' ? ownerPay.value : null;
   _chc.data.expenses        = expenses.status === 'fulfilled' ? expenses.value : null;
   _chc.data.panelGrowth     = panelGrowth.status === 'fulfilled' ? panelGrowth.value : null;
@@ -1107,11 +1108,13 @@ function _chcBuildSkeleton(root) {
       <button class="chc-nav-btn active" data-sec="overview" onclick="chcShowSection('overview',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg> Overview</button>
       <button class="chc-nav-btn" data-sec="reports" onclick="chcShowSection('reports',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg> Sales &amp; Profit</button>
       <button class="chc-nav-btn" data-sec="moneyflow" onclick="chcShowSection('moneyflow',this)"><svg class=ev-i aria-hidden=true><use href=#ev-banknote></use></svg> Money Flow</button>
-      <button class="chc-nav-btn" data-sec="operations" onclick="chcShowSection('operations',this)"><svg class=ev-i aria-hidden=true><use href=#ev-wrench></use></svg> Operations</button>
+      <button class="chc-nav-btn" data-sec="units" onclick="chcShowSection('units',this)"><svg class=ev-i aria-hidden=true><use href=#ev-building></use></svg> Business Units</button>
       <button class="chc-nav-btn" data-sec="growth" onclick="chcShowSection('growth',this)"><svg class=ev-i aria-hidden=true><use href=#ev-chart-up></use></svg> Growth</button>
       <button class="chc-nav-btn" data-sec="engagement" onclick="chcShowSection('engagement',this)"><svg class=ev-i aria-hidden=true><use href=#ev-key></use></svg> Engagement</button>
       <button class="chc-nav-btn" data-sec="services" onclick="chcShowSection('services',this)"><svg class=ev-i aria-hidden=true><use href=#ev-puzzle></use></svg> Services</button>
-      <button class="chc-nav-btn" data-sec="units" onclick="chcShowSection('units',this)"><svg class=ev-i aria-hidden=true><use href=#ev-building></use></svg> Business Units</button>
+      <button class="chc-nav-btn" data-sec="operations" onclick="chcShowSection('operations',this)"><svg class=ev-i aria-hidden=true><use href=#ev-wrench></use></svg> Operations</button>
+      <button class="chc-nav-btn" onclick="_chcOpenPage('analytics')" title="Opens Admin › Analytics"><svg class=ev-i aria-hidden=true><use href=#ev-trending></use></svg> Analytics ↗</button>
+      <button class="chc-nav-btn" onclick="_chcOpenPage('user-analytics')" title="Opens Admin › User Analytics"><svg class=ev-i aria-hidden=true><use href=#ev-users></use></svg> User Analytics ↗</button>
     </div>
 
     <div id="chcSection-overview" class="chc-section active"><div class="loading-spinner"><div class="spinner"></div><span>Loading…</span></div></div>
@@ -1128,6 +1131,12 @@ function _chcBuildSkeleton(root) {
 
   if (_chc.tickTimer) clearInterval(_chc.tickTimer);
   _chc.tickTimer = setInterval(_chcUpdateTimestamp, 30000);
+}
+
+// The Analytics and User Analytics pages have their own menu items; these tabs jump there.
+function _chcOpenPage(tab) {
+  const btn = document.querySelector(`.admin-tab[onclick*="'${tab}'"]`);
+  if (btn) btn.click();
 }
 
 function chcShowSection(name, btn) {
@@ -1831,15 +1840,12 @@ function _chcRecalcOwnerDraw() {
 
 /* ══════════════════ MONEY FLOW — Profit Allocation ══════════════════
  * "Where does every shilling go": Total Sales → Provider Costs → Gross
- * Profit → Net Profit → split 45/20/20/15 into Owner Pay/Project Titan,
+ * Profit → Net Profit → split 45/20/20/15 into Owner Pay,
  * Panel Balance & Business Growth, Operating Expenses, and Tax Reserve.
  * Weekly/monthly figures come straight off /admin/stats/revenue; all-time
  * comes off /admin/stats/snapshot + /admin/stats. The 45/20/20/15 split
  * itself is a live recommendation, recomputed on every render — it isn't
- * money this system moves anywhere. Titan/brick funding is the one bucket
- * tracked as a real ledger (target + logged contributions) via
- * /admin/allocations/titan, since that's money meant to permanently leave
- * the business.
+ * money this system moves anywhere. (Project Titan was removed in Dec 2026.)
  * ══════════════════════════════════════════════════════════════════ */
 
 function mfSetPeriod(period, btn) {
@@ -1860,39 +1866,6 @@ function _mfAllocRow(label, kes, pct, color) {
     </div>`;
 }
 
-function _mfTitanBody(ledger, titanKesThisPeriod) {
-  const target = ledger.target_kes || 0;
-  const funded = ledger.funded_kes || 0;
-  const pct = ledger.progress_pct;
-  const bar = target > 0 ? Math.max(0, Math.min(100, (funded / target) * 100)) : 0;
-  const contributions = (ledger.contributions || []).slice(0, 8);
-  const rows = contributions.length ? contributions.map(c => `
-    <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-      <span style="color:var(--muted);">${esc(new Date(c.date).toLocaleDateString())} — ${esc(c.note || '')}</span>
-      <span style="font-weight:700;color:${c.amount_kes < 0 ? '#ff8a80' : 'var(--white)'};">${c.amount_kes < 0 ? '\u2212' : '+'}${fmtKES(Math.abs(c.amount_kes))}</span>
-    </div>`).join('') : `<div style="font-size:11.5px;color:var(--muted);padding:6px 0;">No contributions logged yet.</div>`;
-
-  return `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-bottom:14px;">
-      <div><div style="font-size:22px;font-weight:800;color:var(--white);">${fmtKES(funded)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Funded so far</div></div>
-      <div><div style="font-size:22px;font-weight:800;color:var(--white);">${target ? fmtKES(target) : '\u2014 not set'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Target</div></div>
-      <div><div style="font-size:22px;font-weight:800;color:var(--blue);">${target ? fmtKES(Math.max(0, target - funded)) : '\u2014'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Remaining</div></div>
-    </div>
-    ${target ? `
-      <div style="height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden;margin-bottom:6px;">
-        <div style="height:100%;width:${bar}%;background:var(--blue);border-radius:5px;"></div>
-      </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:16px;">${pct !== null && pct !== undefined ? pct : 0}% funded</div>` : `<div style="margin-bottom:16px;"></div>`}
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
-      <button class="btn-secondary" style="margin:0;padding:8px 14px;font-size:12px;" onclick="mfLogTitanContribution(${(titanKesThisPeriod || 0).toFixed(2)})">+ Log this window's allocation (${fmtKES(titanKesThisPeriod || 0)})</button>
-      <input type="number" id="mfCustomContribInput" placeholder="Custom amount (KES)" style="width:170px;background:var(--navy);border:1px solid var(--border);border-radius:6px;color:var(--white);padding:8px 10px;font-size:12px;" />
-      <button class="btn-secondary" style="margin:0;padding:8px 14px;font-size:12px;" onclick="mfLogCustomContribution()">+ Log custom amount</button>
-    </div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Recent contributions</div>
-    ${rows}
-    <div style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.6;">Logging a contribution here is a manual record for tracking progress — it doesn't move money anywhere itself.</div>
-  `;
-}
 
 /* Compact table renderer for all 4 Money Flow bucket ledgers — one row per
  * bucket (allocated / withdrawn / remaining + a mini progress bar), with
@@ -2006,16 +1979,16 @@ function _chcRenderMoneyFlow() {
 
   // 45 / 20 / 20 / 15 allocation split of Net Profit — normalized to 100 if
   // the editable inputs don't add up (same pattern as the Owner Draw panel).
-  let titanPct = _chc.mfTitanPct, growthPct = _chc.mfGrowthPct, opexPct = _chc.mfOpexPct, taxPct = _chc.mfTaxPct;
-  const sumPct = titanPct + growthPct + opexPct + taxPct;
+  let ownerPct = _chc.mfOwnerPct, growthPct = _chc.mfGrowthPct, opexPct = _chc.mfOpexPct, taxPct = _chc.mfTaxPct;
+  const sumPct = ownerPct + growthPct + opexPct + taxPct;
   if (sumPct > 0 && Math.round(sumPct * 10) !== 1000) {
     const scale = 100 / sumPct;
-    titanPct = Math.round(titanPct * scale * 10) / 10;
+    ownerPct = Math.round(ownerPct * scale * 10) / 10;
     growthPct = Math.round(growthPct * scale * 10) / 10;
     opexPct = Math.round(opexPct * scale * 10) / 10;
-    taxPct = Math.round((100 - titanPct - growthPct - opexPct) * 10) / 10;
+    taxPct = Math.round((100 - ownerPct - growthPct - opexPct) * 10) / 10;
   }
-  const titanKes = netProfit * titanPct / 100;
+  const ownerKes = netProfit * ownerPct / 100;
   const growthBucketKes = netProfit * growthPct / 100;
   const opexKes = netProfit * opexPct / 100;
   const taxKes = netProfit * taxPct / 100;
@@ -2036,19 +2009,17 @@ function _chcRenderMoneyFlow() {
   const panelTopupFromBucket = Math.min(growthBucketKes, recommendedTopupKes);
   const reinvestKes = Math.max(0, growthBucketKes - panelTopupFromBucket);
 
-  // Titan/brick funding ledger (server-tracked)
-  const titanLedger = _chc.data.titan || { target_kes: 0, funded_kes: 0, remaining_kes: 0, progress_pct: null, contributions: [] };
 
   // Owner Pay & Operating Expenses withdrawal ledgers (server-tracked, same
-  // idiom as Titan above — see /admin/allocations/owner-pay|expenses).
-  const ownerLedger = _chc.data.ownerPay || { allocated_kes: 0, withdrawn_kes: 0, remaining_kes: 0, allocation_pct: titanPct, withdrawals: [] };
+  // idiom as the other buckets — see /admin/allocations/owner-pay|expenses).
+  const ownerLedger = _chc.data.ownerPay || { allocated_kes: 0, withdrawn_kes: 0, remaining_kes: 0, allocation_pct: ownerPct, withdrawals: [] };
   const expenseLedger = _chc.data.expenses || { allocated_kes: 0, withdrawn_kes: 0, remaining_kes: 0, allocation_pct: opexPct, withdrawals: [] };
   const panelLedger = _chc.data.panelGrowth || { allocated_kes: 0, withdrawn_kes: 0, remaining_kes: 0, allocation_pct: growthPct, withdrawals: [] };
   const taxLedger = _chc.data.taxReserve || { allocated_kes: 0, withdrawn_kes: 0, remaining_kes: 0, allocation_pct: taxPct, withdrawals: [] };
 
-  // Safe to withdraw: the Owner Pay/Titan bucket, net of everything still
+  // Safe to withdraw: the Owner Pay bucket, net of everything still
   // owed out to affiliates/CCR/Connect — conservative on purpose.
-  const safeToWithdraw = Math.max(0, titanKes - totalLiabilities);
+  const safeToWithdraw = Math.max(0, ownerKes - totalLiabilities);
 
   el.innerHTML = `
     <style>
@@ -2068,16 +2039,16 @@ function _chcRenderMoneyFlow() {
 
     ${_chcPanel({ title: '45% vs 55% Split', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-scale></use></svg>', sub: 'How every KES of Net Profit this window is divided', body: `
       <div class="mf-split-bar">
-        <div style="width:${titanPct}%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#04140a;font-weight:900;font-size:13px;">${titanPct}%</div>
+        <div style="width:${ownerPct}%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#04140a;font-weight:900;font-size:13px;">${ownerPct}%</div>
         <div style="width:${businessPct}%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#04140a;font-weight:900;font-size:13px;">${businessPct}%</div>
       </div>
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:18px;">
-        <span><span style="color:var(--blue);font-weight:800;">\u25a0</span> Owner Pay / Project Titan (bricks) \u2014 ${fmtKES(titanKes)}</span>
+        <span><span style="color:var(--blue);font-weight:800;">\u25a0</span> Owner Pay \u2014 ${fmtKES(ownerKes)}</span>
         <span><span style="color:var(--green);font-weight:800;">\u25a0</span> Stays in the business \u2014 ${fmtKES(businessKes)}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;">
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted);">Titan / Owner %
-          <input class="mf-alloc-input" type="number" id="mfTitanInput" value="${titanPct}" min="0" max="100" step="1" oninput="_mfRecalc()" style="color:var(--blue);" />
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted);">Owner pay %
+          <input class="mf-alloc-input" type="number" id="mfOwnerInput" value="${ownerPct}" min="0" max="100" step="1" oninput="_mfRecalc()" style="color:var(--blue);" />
         </label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted);">Panel Balance & Growth %
           <input class="mf-alloc-input" type="number" id="mfGrowthInput" value="${growthPct}" min="0" max="100" step="1" oninput="_mfRecalc()" style="color:var(--green);" />
@@ -2089,17 +2060,17 @@ function _chcRenderMoneyFlow() {
           <input class="mf-alloc-input" type="number" id="mfTaxInput" value="${taxPct}" min="0" max="100" step="1" oninput="_mfRecalc()" style="color:var(--orange);" />
         </label>
       </div>
-      ${_mfAllocRow('Owner Pay / Project Titan (bricks)', titanKes, titanPct, 'var(--blue)')}
+      ${_mfAllocRow('Owner Pay', ownerKes, ownerPct, 'var(--blue)')}
       ${_mfAllocRow('Panel Balance & Business Growth', growthBucketKes, growthPct, 'var(--green)')}
       ${_mfAllocRow('Operating Expenses', opexKes, opexPct, 'var(--white)')}
       ${_mfAllocRow('Tax Reserve', taxKes, taxPct, 'var(--orange)')}
-      <div style="font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.6;">These percentages are a target split of Net Profit for this window \u2014 a planning tool, not a ledger of money actually moved. Only Titan/brick funding below is tracked as a running total you log yourself.</div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.6;">These percentages are a target split of Net Profit for this window \u2014 a planning tool, not a ledger of money actually moved. Owner pay, expenses, panel and tax withdrawals are logged below.</div>
     ` })}
 
     <div class="chc-two-col">
-      ${_chcPanel({ title: 'Safe to Withdraw', icon: '🟢', sub: 'Titan / Owner Pay bucket, net of outstanding liabilities', body: `
+      ${_chcPanel({ title: 'Safe to Withdraw', icon: '🟢', sub: 'Owner pay bucket, net of outstanding liabilities', body: `
         <div style="font-size:30px;font-weight:900;color:var(--green);">${fmtKES(safeToWithdraw)}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6;">${fmtKES(titanKes)} (${titanPct}% of Net Profit) \u2212 ${fmtKES(totalLiabilities)} outstanding liabilities</div>` })}
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6;">${fmtKES(ownerKes)} (${ownerPct}% of Net Profit) \u2212 ${fmtKES(totalLiabilities)} outstanding liabilities</div>` })}
       ${_chcPanel({ title: 'Affiliate & Other Liabilities', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg>', sub: 'Everything owed out, not yet paid', body: `
         <div style="display:grid;gap:8px;">
           <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--muted);">Affiliate commission (unpaid)</span><span style="font-weight:700;color:var(--white);">${fmtKES(affLiability)}</span></div>
@@ -2130,21 +2101,11 @@ function _chcRenderMoneyFlow() {
         <div style="font-size:10.5px;color:var(--muted);margin-top:14px;line-height:1.6;">Of the ${fmtKES(growthBucketKes)} Panel Balance & Growth bucket this window, ${fmtKES(panelTopupFromBucket)} covers the recommended top-up above \u2014 the remaining ${fmtKES(reinvestKes)} is free for Business Growth / Reinvestment.</div>
       ` })}
 
-    ${_chcPanel({
-      title: 'Project Titan / Brick Funding Progress', icon: '🧱', extra: `
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:11px;color:var(--muted);">Target</span>
-          <input type="number" id="mfTitanTargetInput" value="${titanLedger.target_kes || 0}" min="0" step="1000"
-                 style="width:110px;background:var(--navy);border:1px solid var(--border);border-radius:6px;color:var(--white);padding:4px 8px;font-size:12px;text-align:right;" />
-          <button class="btn-secondary" style="margin:0;padding:6px 12px;font-size:11px;" onclick="mfSaveTitanTarget()">Save</button>
-        </div>`,
-      body: `<div id="mfTitanBody">${_mfTitanBody(titanLedger, titanKes)}</div>` })}
-
     ${_chcPanel({ title: 'Business Account — Withdrawals', icon: '<svg class=ev-i aria-hidden=true><use href=#ev-bank></use></svg>', sub: 'Each bucket\u2019s share of all-time net profit, minus what you\u2019ve logged as withdrawn', body: `
       <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr auto;gap:10px;padding:0 4px 8px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);">
         <span>Bucket</span><span>Allocated</span><span>Withdrawn</span><span>Remaining</span><span></span>
       </div>
-      ${_mfBucketRow('owner', '👤', "Owner's Pay", ownerLedger, titanKes)}
+      ${_mfBucketRow('owner', '👤', "Owner's Pay", ownerLedger, ownerKes)}
       ${_mfBucketRow('expense', '🧾', 'Operating Expenses', expenseLedger, opexKes)}
       ${_mfBucketRow('panel', '📡', 'Panel Balance & Growth', panelLedger, growthBucketKes)}
       ${_mfBucketRow('tax', '🏛️', 'Tax Reserve', taxLedger, taxKes)}
@@ -2155,11 +2116,11 @@ function _chcRenderMoneyFlow() {
 }
 
 function _mfRecalc() {
-  const titanInput = document.getElementById('mfTitanInput');
+  const ownerInput = document.getElementById('mfOwnerInput');
   const growthInput = document.getElementById('mfGrowthInput');
   const opexInput = document.getElementById('mfOpexInput');
   const taxInput = document.getElementById('mfTaxInput');
-  _chc.mfTitanPct = Math.max(0, Math.min(100, parseFloat(titanInput?.value) || 0));
+  _chc.mfOwnerPct = Math.max(0, Math.min(100, parseFloat(ownerInput?.value) || 0));
   _chc.mfGrowthPct = Math.max(0, Math.min(100, parseFloat(growthInput?.value) || 0));
   _chc.mfOpexPct = Math.max(0, Math.min(100, parseFloat(opexInput?.value) || 0));
   _chc.mfTaxPct = Math.max(0, Math.min(100, parseFloat(taxInput?.value) || 0));
@@ -2172,28 +2133,8 @@ function _mfRecalcRunway() {
   _chcRenderMoneyFlow();
 }
 
-async function mfSaveTitanTarget() {
-  const input = document.getElementById('mfTitanTargetInput');
-  const target = Math.max(0, parseFloat(input?.value) || 0);
-  try {
-    await api('/admin/allocations/titan/target', { method: 'POST', body: JSON.stringify({ target_kes: target }) });
-    _chc.data.titan = await api('/admin/allocations/titan');
-    _chcRenderMoneyFlow();
-  } catch (e) {
-    alert('Could not save Titan target: ' + (e.message || e));
-  }
-}
 
-async function mfLogTitanContribution(amount) {
-  await _mfPostContribution(amount, "This window's Titan/Owner Pay allocation");
-}
 
-async function mfLogCustomContribution() {
-  const input = document.getElementById('mfCustomContribInput');
-  const amount = parseFloat(input?.value);
-  if (!amount) return;
-  await _mfPostContribution(amount, 'Manual contribution');
-}
 
 async function mfLogOwner(amount) {
   await _mfPostOwnerWithdrawal(amount, "This window's Owner Pay allocation");
@@ -2283,15 +2224,6 @@ async function _mfPostTaxWithdrawal(amount, note) {
   }
 }
 
-async function _mfPostContribution(amount, note) {
-  try {
-    await api('/admin/allocations/titan/contribute', { method: 'POST', body: JSON.stringify({ amount_kes: amount, note }) });
-    _chc.data.titan = await api('/admin/allocations/titan');
-    _chcRenderMoneyFlow();
-  } catch (e) {
-    alert('Could not log contribution: ' + (e.message || e));
-  }
-}
 
 
 /* ── Section: Growth & Trends ───────────────────────────────────────────── */

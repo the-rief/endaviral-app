@@ -3111,6 +3111,8 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div class="an-group">
               <div class="an-title">Overview</div>
               <button type="button" class="admin-tab" onclick="adminTab('stats',this)"><span class="at-ic" aria-hidden="true"><svg class=ev-i aria-hidden=true><use href=#ev-chart></use></svg></span><span class="at-lbl">Command Center</span></button>
+              <button type="button" class="admin-tab" onclick="adminTab('analytics',this)"><span class="at-ic" aria-hidden="true"><svg class=ev-i aria-hidden=true><use href=#ev-trending></use></svg></span><span class="at-lbl">Analytics</span></button>
+              <button type="button" class="admin-tab" onclick="adminTab('user-analytics',this)"><span class="at-ic" aria-hidden="true"><svg class=ev-i aria-hidden=true><use href=#ev-users></use></svg></span><span class="at-lbl">User Analytics</span></button>
             </div>
             <div class="an-group">
               <div class="an-title">Orders</div>
@@ -3539,6 +3541,8 @@ tbody td{padding:13px 16px;font-size:14px;}
         </div>
 
                 <!-- ══ FREE BONUS ORDERS (admin + support) ══ -->
+        <div class="admin-panel" id="ap-analytics"><div id="anBusinessRoot"></div></div>
+        <div class="admin-panel" id="ap-user-analytics"><div id="anUsersRoot"></div></div>
         <div class="admin-panel" id="ap-payments-health">
           <div id="paymentsHealthRoot"><div class="loading-spinner"><div class="spinner"></div><span>Loading…</span></div></div>
         </div><!-- /ap-payments-health -->
@@ -6170,7 +6174,7 @@ function resetDeposit() {
 /* Staff-only scripts (admin panel, Support Centre, reorder queue, reports…) load only for
    admins and Customer Care Reps, so customers don't download about 500 KB they never use.
    Same order as before; navTo('admin') waits for them. */
-const EV_STAFF_JS = ['admin_shell.js', 'ccr_support.js', 'reorder_alternatives.js', 'reorder_queue.js', 'support_board.js', 'admin_payments_health.js', 'admin_reports.js', 'admin_link_queue.js', 'admin_wallet_credit.js', 'admin_affiliate_payouts.js', 'admin_ccr.js', 'admin_academy_stats.js', 'admin_connect_stats.js', 'admin_app_installs.js', 'admin_creator_events.js', 'admin_consultation.js'];
+const EV_STAFF_JS = ['admin_shell.js', 'ccr_support.js', 'reorder_alternatives.js', 'reorder_queue.js', 'support_board.js', 'admin_payments_health.js', 'admin_reports.js', 'admin_analytics.js', 'admin_link_queue.js', 'admin_wallet_credit.js', 'admin_affiliate_payouts.js', 'admin_ccr.js', 'admin_academy_stats.js', 'admin_connect_stats.js', 'admin_app_installs.js', 'admin_creator_events.js', 'admin_consultation.js'];
 let _evStaffP = null;
 window._evStaffReady = false;
 function evIsStaff() {
