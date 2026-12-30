@@ -3151,13 +3151,13 @@ async function submitAcademyFeedback() {
 // /academy/guides/*. The server owns the prices and the files; once paid,
 // a guide can be downloaded again any time from this page.
 const ACADEMY_GUIDES = [
-  { id: 'guide_standard', edition: 'Standard', priceKes: 250, pages: 47, sections: 14,
+  { id: 'guide_standard', edition: 'Standard', priceKes: 250, wasKes: 500, pages: 47, sections: 14,
     title: 'Social Media Growth Strategy — Standard Edition', cover: 'guide-standard-cover.jpg',
     blurb: 'A simple, step-by-step plan: clear posts, the right audience, better hooks and your numbers. Worked examples and a 30-day plan.' },
-  { id: 'guide_advanced', edition: 'Advanced', priceKes: 500, pages: 44, sections: 15,
+  { id: 'guide_advanced', edition: 'Advanced', priceKes: 500, wasKes: 1000, pages: 44, sections: 15,
     title: 'Social Media Growth Strategy — Advanced Edition', cover: 'guide-advanced-cover.jpg',
     blurb: 'Build a growth system: give every post a job, read your numbers, test and grow on several apps. Plain English, 90-day plan.' },
-  { id: 'guide_premium', edition: 'Premium', priceKes: 1500, pages: 72, sections: 16,
+  { id: 'guide_premium', edition: 'Premium', priceKes: 1500, wasKes: 3000, pages: 72, sections: 16,
     title: 'Social Media Growth Strategy — Premium Edition', cover: 'guide-premium-cover.jpg',
     blurb: 'Turn your page into a media brand: own a category, the 2026 app rules, brand deals, launching your own offer, protecting your name and Kenyan creator tax rules. 12-month roadmap.' },
 ];
@@ -3219,7 +3219,7 @@ function _acGuidesInner() {
         <div class="ac-guide-act">
           ${owned
             ? `<button class="ac-guide-btn" onclick="acDownloadGuide('${g.id}', this)"><svg class=ev-i aria-hidden=true><use href=#ev-download></use></svg> Download PDF</button><span class="ac-guide-note">Download again any time</span>`
-            : `<button class="ac-guide-btn" onclick="openAcademyPurchase('${g.id}')">Buy · KSh ${Number(g.priceKes).toLocaleString("en-KE")}</button><span class="ac-guide-note">M-Pesa · instant download</span>`}
+            : `<button class="ac-guide-btn" onclick="openAcademyPurchase('${g.id}')">Buy · KSh ${Number(g.priceKes).toLocaleString("en-KE")}</button><span class="ac-guide-note">${g.wasKes ? `<s>KSh ${Number(g.wasKes).toLocaleString("en-KE")}</s> <b style="color:#ff8a65;">Half price</b> · ` : ''}M-Pesa · instant download</span>`}
         </div>
       </div>
     </div>`;

@@ -20,68 +20,51 @@
  * ════════════════════════════════════════════════════════════════════════ */
 
 // Limited offer: `was` is the normal price, shown crossed out above the offer price.
-// Copy rules (customers found the old cards wordy and couldn't see why to
-// pay even KES 500): one "for you if…" line so people self-select in a
-// second, one plain promise, max 3–4 short bullets, one line on why the
-// price is worth it. Deliverables are unchanged — only the wording is.
+// Copy rules: one "for you if…" line and 3 short bullets. Nothing else —
+// customers found longer cards too wordy. Deliverables are unchanged.
 const CONSULT_TIERS = [
   {
     key: 'smart_growth', name: 'Smart Growth Call', price: 450, was: 1000, per: '',
-    who: 'You want every shilling you spend on growth to count',
-    outcome: 'Learn how to use EndaViral services for the best, longest-lasting growth.',
+    who: 'You want every shilling to count',
     bullets: [
-      '30-min call with an EndaViral growth expert',
-      'Which services fit your goal — and how to pick the right package',
-      'When and how to order so your post keeps growing on its own',
-      'A simple plan for your budget, sent to your WhatsApp',
+      '30-min call with a growth expert',
+      'Which services to buy, and when',
+      'A budget plan on WhatsApp',
     ],
-    value: 'The right service at the right time grows your page further — and keeps it growing.',
     cta: 'Book for KES 450',
     eta: 'within 48 hours',
   },
   {
     key: 'creator_plan', name: 'Creator Plan', price: 1150, was: 1500, per: '', popular: true,
-    who: 'You\'re a creator who wants to grow and land brand deals',
-    outcome: 'A clear 30-day plan to grow — and know what to charge brands.',
+    who: 'You want to grow and land brand deals',
     bullets: [
-      '45-min call — we study your page first',
-      'Bio & profile rewritten so visitors follow',
-      '30-day plan: what to post, when, and what to boost',
-      'Your rate card: what to charge brands',
-      '7 days of WhatsApp help',
+      '45-min call, we study your page first',
+      'Bio rewrite and a 30-day plan',
+      'Your rate card for brands',
     ],
-    value: 'About KES 38 a day — and one brand deal pays it back.',
     cta: 'Get my creator plan',
     eta: 'within 48 hours',
   },
   {
     key: 'business_plan', name: 'Business Plan', price: 2350, was: 3500, per: '',
-    who: 'You run a business and want more customers from social media',
-    outcome: 'Turn your page into a place that brings in customers.',
+    who: 'You want more customers from social media',
     bullets: [
       '60-min call, up to 2 accounts',
-      'Your page set up so visitors become customers',
-      '30-day content & boost plan for your business',
-      'A chat script that turns DMs into M-Pesa sales',
-      '14 days of WhatsApp help + a check-in call',
+      '30-day content and boost plan',
+      'A DM script that closes M-Pesa sales',
     ],
-    value: 'A few extra sales pay for it.',
     cta: 'Get my business plan',
     eta: 'within 24 hours',
   },
   {
     key: 'management', name: 'We Run It', price: 6500, was: 8000, per: '/month', monthly: true,
     who: 'You\'re too busy to manage your page',
-    outcome: 'We run your page. You run your business.',
     bullets: [
-      '12 posts a month, edited & captioned for you',
-      'Monthly content calendar, planned for you',
-      'We pick and order the right EndaViral services for your page',
-      'Monthly results report on WhatsApp',
-      'No contract — stop any month',
+      '12 posts a month, made for you',
+      'We order the right growth services',
+      'Monthly report · no contract',
     ],
-    note: 'KES 6,500 is our monthly service fee. EndaViral growth services (followers, views, boosts) are paid separately at normal prices — you approve each one.',
-    value: 'Like having a social media manager, without a full salary.',
+    note: 'Growth services are paid separately. You approve each one.',
     cta: 'Start this month',
     eta: 'within 24 hours',
   },
@@ -141,9 +124,9 @@ function _tierCardsHTML(onclickFn) {
         <span class="hv-tier-name">${t.name}</span>
         <span class="hv-tier-price">${t.was ? `<s class="hv-tier-was">${_kes(t.was)}</s>` : ''}${_kes(t.price)}<small>${t.per}${t.monthly ? ' service fee' : ''}</small></span>
       </div>
-      ${t.was ? `<div class="hv-tier-deal">Limited offer · you save ${_kes(t.was - t.price)}${t.monthly ? ' a month' : ''}</div>` : ''}
+      ${t.was ? `<div class="hv-tier-deal">Limited offer · save ${_kes(t.was - t.price)}${t.monthly ? '/mo' : ''}</div>` : ''}
       <div class="hv-tier-who">For you if: ${t.who}</div>
-      <div class="hv-tier-outcome">${t.outcome}</div>
+      ${t.outcome ? `<div class="hv-tier-outcome">${t.outcome}</div>` : ''}
       <ul class="hv-tier-list">${t.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
       ${t.note ? `<div class="hv-tier-note"><svg class=ev-i aria-hidden=true><use href=#ev-info></use></svg> ${t.note}</div>` : ''}
       ${t.value ? `<div class="hv-tier-value">${t.value}</div>` : ''}
@@ -202,7 +185,7 @@ function _renderConsultSummary() {
   const due = t.price - (t.monthly ? _consultCredit : 0);
   document.getElementById('consultTierSummary').innerHTML = `
     <div class="hv-sum-name">${t.name}</div>
-    <div class="hv-sum-outcome">${t.outcome}</div>`;
+    <div class="hv-sum-outcome">${t.who}</div>`;
   document.getElementById('consultPriceBox').innerHTML = `
     ${t.monthly && _consultCredit ? `
       <div class="hv-price-row"><span>We Run It service fee, month 1</span><span>${_kes(t.price)}</span></div>
