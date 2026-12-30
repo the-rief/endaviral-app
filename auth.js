@@ -94,6 +94,10 @@ async function doLogin() {
   }
 
   // ── API call ──────────────────────────────────────────────────────────────
+  // One request at a time: on a slow network people tap again, which sent the same sign-in several times.
+  const btn = document.querySelector('#loginBox .btn-primary');
+  if (btn && btn.disabled) return;
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Logging in…'; }
   try {
     const data = await api('/auth/login', { method:'POST', body:JSON.stringify({email, password:pass}) });
     if (data.totp_required || data.totp_setup) { evShowTfa(data); return; } // admins: authenticator code next (admin_2fa.js)
@@ -105,6 +109,8 @@ async function doLogin() {
   } catch(e) {
     err.textContent = e.message || 'Login failed. Please try again.';
     err.classList.add('show');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Log In →'; }
   }
 }
 
@@ -153,6 +159,10 @@ async function doRegister() {
   }
 
   // ── API call ──────────────────────────────────────────────────────────────
+  // One request at a time: repeated taps while waiting sent up to 9 sign-ups at once (1 made, 8 "already exists").
+  const btn = document.querySelector('#regBox .btn-primary');
+  if (btn && btn.disabled) return;
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Creating your account…'; }
   try {
     const refCode = sessionStorage.getItem('ev_ref_code') || undefined;
     const data = await api('/auth/register', { method:'POST', body:JSON.stringify({name, email, password:pass, ref_code: refCode}) });
@@ -166,6 +176,8 @@ async function doRegister() {
   } catch(e) {
     err.textContent = e.message || 'Registration failed. Please try again.';
     err.classList.add('show');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'Create My Account →'; }
   }
 }
 

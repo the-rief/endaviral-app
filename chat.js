@@ -122,12 +122,12 @@
       answer:
         `📞 **Hire EndaViral — an expert for your page**\n\n` +
         `Want more from your page? Pick what fits you:\n\n` +
-        `• **Smart Growth Call — KES 300:** 30 minutes on which EndaViral services fit your goal and how to time them so your posts keep growing.\n` +
-        `• **Creator Plan — KES 1,000:** a 30-day growth plan, a better bio, and what to charge brands.\n` +
-        `• **Business Plan — KES 2,500:** set up your page to bring customers, plus a script that turns DMs into M-Pesa sales.\n` +
-        `• **We Run It — KES 5,000/month service fee:** we post and manage your page. Growth services are paid separately.`,
+        `• **Smart Growth Call — KES 450:** 30 minutes on which EndaViral services fit your goal and how to time them so your posts keep growing.\n` +
+        `• **Creator Plan — KES 1,150:** a 30-day growth plan, a better bio, and what to charge brands.\n` +
+        `• **Business Plan — KES 2,350:** set up your page to bring customers, plus a script that turns DMs into M-Pesa sales.\n` +
+        `• **We Run It — KES 6,500/month service fee:** we post and manage your page. Growth services are paid separately.`,
       actions: [
-        { label: '🚀 Smart Growth Call — KES 300', fn: "evBookConsultFromChat('smart_growth')" },
+        { label: '🚀 Smart Growth Call — KES 450', fn: "evBookConsultFromChat('smart_growth')" },
         { label: '📋 See all packages', fn: 'evBookConsultFromChat()' },
       ],
     },

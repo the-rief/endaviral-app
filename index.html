@@ -259,6 +259,10 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .lp-evt-section{padding:100px 6%;}
 .lp-evt-wrap{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:64px;flex-wrap:wrap;}
 .lp-evt-copy{flex:1;min-width:300px;}
+.lp-evt-solo{justify-content:center;text-align:center;}
+.lp-evt-solo .lp-evt-copy{max-width:640px;}
+.lp-evt-solo .lp-evt-copy p{margin-left:auto;margin-right:auto;max-width:560px;}
+.lp-evt-solo .lp-evt-meta-row{justify-content:center;margin-bottom:0;}
 .lp-evt-count{display:inline-flex;align-items:center;gap:8px;background:rgba(61,212,74,.1);border:1px solid rgba(61,212,74,.25);color:#6efb7a;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;padding:6px 15px 6px 11px;border-radius:30px;margin-bottom:20px;}
 .lp-evt-count .dot{width:6px;height:6px;border-radius:50%;background:#3dd44a;flex-shrink:0;animation:pulse 2s infinite;}
 .lp-evt-copy h2{color:#fff;font-size:clamp(28px,3.2vw,40px);font-weight:900;letter-spacing:-1px;line-height:1.15;margin-bottom:16px;}
@@ -422,6 +426,8 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .hv-tier-price{font-size:16px;font-weight:900;color:var(--green);white-space:nowrap;}
 .hv-tier-monthly .hv-tier-price{color:var(--gold);}
 .hv-tier-price small{font-size:11px;font-weight:600;color:var(--muted);}
+.hv-tier-was{font-size:.62em;font-weight:700;color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px;margin-right:8px;vertical-align:middle;}
+.hv-tier-deal{display:inline-flex;align-self:flex-start;width:fit-content;font-size:11px;font-weight:800;letter-spacing:.3px;color:#ff6b4a;background:rgba(255,107,74,.12);border:1px solid rgba(255,107,74,.35);padding:4px 10px;border-radius:20px;margin:6px 0 2px;}
 .hv-tier-note{font-size:12px;line-height:1.45;color:#fbefd6;background:rgba(255,176,32,.1);border:1px dashed rgba(255,176,32,.4);border-radius:8px;padding:8px 10px;margin:0 0 10px;}
 .hv-tier-who{align-self:flex-start;font-size:11.5px;font-weight:700;color:#ffd58a;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.28);border-radius:20px;padding:3px 10px;margin:4px 0 8px;line-height:1.35;}
 .hv-tier-outcome{font-size:14px;font-weight:700;color:var(--white);margin-bottom:10px;line-height:1.35;}
@@ -767,7 +773,7 @@ nav{flex:1;padding:8px 10px;overflow-y:auto;}
 .sb-user .info{flex:1;overflow:hidden;}
 .sb-user .uname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sb-user .urole{font-size:11px;color:var(--muted);}
-.sb-user .logout{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px;transition:color .2s;}
+.sb-user .logout{background:none;border:none;color:var(--muted);cursor:pointer;padding:8px 6px;min-height:40px;border-radius:6px;transition:color .2s;display:flex;align-items:center;gap:6px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;}
 .sb-user .logout:hover{color:var(--red);}
 
 .main-content{margin-left:var(--sidebar);flex:1;min-width:0;min-height:100vh;display:flex;flex-direction:column;}
@@ -1668,6 +1674,8 @@ tbody td{padding:13px 16px;font-size:14px;}
 .sb-grab{display:none;}
 @media(max-width:768px){
   :root{--bnav-h:62px;}
+  /* The tab bar below already has Home, so the header's Home button is hidden on phones. */
+  #backToDashBtn{display:none !important;}
 
   /* Tab bar */
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:19;flex:none;overflow:visible;
@@ -1781,7 +1789,7 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="lp-hero-text">
         <h1 class="lp-hero-h1">Grow. Learn. <em>Earn</em> with <em>EndaViral</em></h1>
 
-        <p class="lp-hero-sub">EndaViral is Kenya’s all-in-one Creator Growth Platform. Grow your social media followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace — all in one, paid via M-Pesa.</p>
+        <p class="lp-hero-sub">EndaViral is Kenya’s No.1 Creator Growth Platform. Grow your followers and views, learn in-demand skills at Creator Academy, and get hired through our Marketplace.</p>
         <div class="lp-auth-card" id="loginBox">
           <div class="lp-auth-card-header">
             <div class="lp-auth-card-logo"><img src="EndaViral_logo_transparent.png" alt="EndaViral" onerror="this.style.display='none'"/></div>
@@ -1964,60 +1972,18 @@ tbody td{padding:13px 16px;font-size:14px;}
   </section>
 
   <!-- ════════════ CREATOR EVENTS ════════════
-       The copy in .lp-evt-copy is static and ALWAYS visible — Creator
-       Events is a real, standing part of EndaViral even before the very
-       first one has been created, so this section should never look
-       empty or broken. Only the ticket-style card on the right
-       (#lpEvtTeaserVisual) is dynamic: it starts as an honest "nothing
-       scheduled yet" placeholder and is swapped for a REAL upcoming
-       event (see lpLoadEventsTeaser() in creator_events.js) once one is
-       published. Never shows fabricated/mock event data. -->
+       Short and evergreen: no event card, so it never shows a past or
+       upcoming date. Signed-in users see the actual events in the dashboard. -->
   <section class="lp-dark-section lp-evt-section" id="creator-events">
-    <div class="lp-evt-wrap">
+    <div class="lp-evt-wrap lp-evt-solo">
       <div class="lp-evt-copy lp-reveal">
         <div class="lp-evt-count"><span class="dot"></span>Creator Events</div>
         <h2>We take EndaViral <em>on the road</em></h2>
-        <p>Beyond the app, EndaViral runs in-person Creator Events from time to time — workshops, live speakers, networking and giveaways, hosted in a different Kenyan city each round so it isn't always Nairobi's turn.</p>
-        <p>Tickets are affordable and booked straight from your dashboard, paid the same way as everything else here — M-Pesa.</p>
+        <p>In-person workshops with live speakers, networking and giveaways, in a different Kenyan city each time. Book your ticket from your dashboard and pay with M-Pesa.</p>
         <div class="lp-evt-meta-row">
-          <div class="lp-evt-chip"><svg class=ev-i aria-hidden=true><use href=#ev-mic></use></svg> <b>Workshops</b> &amp; speaker sessions</div>
+          <div class="lp-evt-chip"><svg class=ev-i aria-hidden=true><use href=#ev-mic></use></svg> <b>Workshops</b> &amp; speakers</div>
           <div class="lp-evt-chip"><svg class=ev-i aria-hidden=true><use href=#ev-pin></use></svg> <b>Different city</b> each time</div>
-          <div class="lp-evt-chip"><svg class=ev-i aria-hidden=true><use href=#ev-ticket></use></svg> <b>M-Pesa</b> checkout, digital ticket</div>
-        </div>
-        <div class="lp-evt-cta-row">
-          <a href="#" class="lp-evt-btn" onclick="showReg();document.getElementById('regBox').scrollIntoView({behavior:'smooth'});return false;">Create Free Account →</a>
-          <span class="lp-evt-more" id="lpEvtMoreNote">Sign up and we'll show the next one in your dashboard.</span>
-        </div>
-      </div>
-
-      <div class="lp-evt-ticket lp-reveal">
-        <div class="lp-evt-ticket-glow"></div>
-        <div class="lp-evt-card" id="lpEvtTeaserVisual" onclick="showReg();document.getElementById('regBox').scrollIntoView({behavior:'smooth'});return false;" style="cursor:pointer;">
-          <div class="lp-evt-main">
-            <div class="lp-evt-cover lp-evt-cover-fallback"></div>
-            <div class="lp-evt-brand"><img src="EndaViral_logo_transparent.png" alt="" onerror="this.style.display='none'"><span>EndaViral</span></div>
-            <div class="lp-evt-badge"><span><svg class=ev-i aria-hidden=true><use href=#ev-bell></use></svg></span><b>Status</b><em>TBA</em></div>
-            <div class="lp-evt-eyebrow">CREATOR EVENT</div>
-            <div class="lp-evt-title">Next city: to be announced</div>
-            <div class="lp-evt-info"><svg class=ev-i aria-hidden=true><use href=#ev-pin></use></svg> Rotates across Kenya — Nairobi, Mombasa, Kisumu &amp; more<br><svg class=ev-i aria-hidden=true><use href=#ev-mic></use></svg> Workshops · Networking · Giveaways</div>
-            <div class="lp-evt-chiprow">
-              <span class="lp-evt-chip2"><svg class=ev-i aria-hidden=true><use href=#ev-mic></use></svg> Workshops</span>
-              <span class="lp-evt-chip2"><svg class=ev-i aria-hidden=true><use href=#ev-handshake></use></svg> Networking</span>
-              <span class="lp-evt-chip2"><svg class=ev-i aria-hidden=true><use href=#ev-gift></use></svg> Giveaways</span>
-            </div>
-            <div class="lp-evt-urgency"><span>Nothing scheduled yet</span></div>
-          </div>
-          <div class="lp-evt-perf"><span class="lp-evt-hole lp-evt-hole-l"></span><span class="lp-evt-hole lp-evt-hole-r"></span></div>
-          <div class="lp-evt-stub">
-            <div class="lp-evt-stub-left">
-              <div><span class="lp-evt-stub-label">Ticket</span><div class="lp-evt-price">Sign up first</div></div>
-              <div class="lp-evt-barcode"></div>
-            </div>
-            <div class="lp-evt-qrbox">
-              <div class="lp-evt-qr"><svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><rect x="0" y="0" width="6" height="6"/><rect x="6" y="0" width="6" height="6"/><rect x="12" y="0" width="6" height="6"/><rect x="18" y="0" width="6" height="6"/><rect x="24" y="0" width="6" height="6"/><rect x="30" y="0" width="6" height="6"/><rect x="36" y="0" width="6" height="6"/><rect x="42" y="0" width="6" height="6"/><rect x="48" y="0" width="6" height="6"/><rect x="54" y="0" width="6" height="6"/><rect x="60" y="0" width="6" height="6"/><rect x="66" y="0" width="6" height="6"/><rect x="72" y="0" width="6" height="6"/><rect x="78" y="0" width="6" height="6"/><rect x="84" y="0" width="6" height="6"/><rect x="0" y="6" width="6" height="6"/><rect x="36" y="6" width="6" height="6"/><rect x="42" y="6" width="6" height="6"/><rect x="48" y="6" width="6" height="6"/><rect x="84" y="6" width="6" height="6"/><rect x="0" y="12" width="6" height="6"/><rect x="12" y="12" width="6" height="6"/><rect x="18" y="12" width="6" height="6"/><rect x="24" y="12" width="6" height="6"/><rect x="36" y="12" width="6" height="6"/><rect x="48" y="12" width="6" height="6"/><rect x="60" y="12" width="6" height="6"/><rect x="66" y="12" width="6" height="6"/><rect x="72" y="12" width="6" height="6"/><rect x="84" y="12" width="6" height="6"/><rect x="0" y="18" width="6" height="6"/><rect x="12" y="18" width="6" height="6"/><rect x="18" y="18" width="6" height="6"/><rect x="24" y="18" width="6" height="6"/><rect x="36" y="18" width="6" height="6"/><rect x="42" y="18" width="6" height="6"/><rect x="48" y="18" width="6" height="6"/><rect x="60" y="18" width="6" height="6"/><rect x="66" y="18" width="6" height="6"/><rect x="72" y="18" width="6" height="6"/><rect x="84" y="18" width="6" height="6"/><rect x="0" y="24" width="6" height="6"/><rect x="12" y="24" width="6" height="6"/><rect x="18" y="24" width="6" height="6"/><rect x="24" y="24" width="6" height="6"/><rect x="36" y="24" width="6" height="6"/><rect x="48" y="24" width="6" height="6"/><rect x="60" y="24" width="6" height="6"/><rect x="66" y="24" width="6" height="6"/><rect x="72" y="24" width="6" height="6"/><rect x="84" y="24" width="6" height="6"/><rect x="0" y="30" width="6" height="6"/><rect x="36" y="30" width="6" height="6"/><rect x="42" y="30" width="6" height="6"/><rect x="48" y="30" width="6" height="6"/><rect x="84" y="30" width="6" height="6"/><rect x="0" y="36" width="6" height="6"/><rect x="6" y="36" width="6" height="6"/><rect x="12" y="36" width="6" height="6"/><rect x="18" y="36" width="6" height="6"/><rect x="24" y="36" width="6" height="6"/><rect x="30" y="36" width="6" height="6"/><rect x="36" y="36" width="6" height="6"/><rect x="42" y="36" width="6" height="6"/><rect x="48" y="36" width="6" height="6"/><rect x="54" y="36" width="6" height="6"/><rect x="60" y="36" width="6" height="6"/><rect x="66" y="36" width="6" height="6"/><rect x="72" y="36" width="6" height="6"/><rect x="78" y="36" width="6" height="6"/><rect x="84" y="36" width="6" height="6"/><rect x="6" y="42" width="6" height="6"/><rect x="18" y="42" width="6" height="6"/><rect x="24" y="42" width="6" height="6"/><rect x="42" y="42" width="6" height="6"/><rect x="48" y="42" width="6" height="6"/><rect x="72" y="42" width="6" height="6"/><rect x="84" y="42" width="6" height="6"/><rect x="0" y="48" width="6" height="6"/><rect x="6" y="48" width="6" height="6"/><rect x="12" y="48" width="6" height="6"/><rect x="18" y="48" width="6" height="6"/><rect x="24" y="48" width="6" height="6"/><rect x="30" y="48" width="6" height="6"/><rect x="36" y="48" width="6" height="6"/><rect x="48" y="48" width="6" height="6"/><rect x="54" y="48" width="6" height="6"/><rect x="60" y="48" width="6" height="6"/><rect x="66" y="48" width="6" height="6"/><rect x="78" y="48" width="6" height="6"/><rect x="0" y="54" width="6" height="6"/><rect x="36" y="54" width="6" height="6"/><rect x="48" y="54" width="6" height="6"/><rect x="60" y="54" width="6" height="6"/><rect x="66" y="54" width="6" height="6"/><rect x="72" y="54" width="6" height="6"/><rect x="0" y="60" width="6" height="6"/><rect x="12" y="60" width="6" height="6"/><rect x="18" y="60" width="6" height="6"/><rect x="24" y="60" width="6" height="6"/><rect x="36" y="60" width="6" height="6"/><rect x="42" y="60" width="6" height="6"/><rect x="60" y="60" width="6" height="6"/><rect x="78" y="60" width="6" height="6"/><rect x="0" y="66" width="6" height="6"/><rect x="12" y="66" width="6" height="6"/><rect x="18" y="66" width="6" height="6"/><rect x="24" y="66" width="6" height="6"/><rect x="36" y="66" width="6" height="6"/><rect x="60" y="66" width="6" height="6"/><rect x="72" y="66" width="6" height="6"/><rect x="78" y="66" width="6" height="6"/><rect x="0" y="72" width="6" height="6"/><rect x="12" y="72" width="6" height="6"/><rect x="18" y="72" width="6" height="6"/><rect x="24" y="72" width="6" height="6"/><rect x="36" y="72" width="6" height="6"/><rect x="42" y="72" width="6" height="6"/><rect x="54" y="72" width="6" height="6"/><rect x="84" y="72" width="6" height="6"/><rect x="0" y="78" width="6" height="6"/><rect x="36" y="78" width="6" height="6"/><rect x="0" y="84" width="6" height="6"/><rect x="6" y="84" width="6" height="6"/><rect x="12" y="84" width="6" height="6"/><rect x="18" y="84" width="6" height="6"/><rect x="24" y="84" width="6" height="6"/><rect x="30" y="84" width="6" height="6"/><rect x="36" y="84" width="6" height="6"/><rect x="42" y="84" width="6" height="6"/><rect x="72" y="84" width="6" height="6"/><rect x="78" y="84" width="6" height="6"/></svg></div>
-              <span class="lp-evt-scan-label">Notify me</span>
-            </div>
-          </div>
+          <div class="lp-evt-chip"><svg class=ev-i aria-hidden=true><use href=#ev-ticket></use></svg> <b>M-Pesa</b> tickets</div>
         </div>
       </div>
     </div>
@@ -2033,10 +1999,10 @@ tbody td{padding:13px 16px;font-size:14px;}
       <div class="lp-hire-copy lp-reveal">
         <div class="lp-hire-eyebrow"><span class="dot"></span>Hire EndaViral</div>
         <h2>Posting a lot but getting no sales? <em>We'll show you why.</em></h2>
-        <p>An EndaViral expert checks your page, talks to you, and sends the fixes to your WhatsApp. From KES 300.</p>
+        <p>An EndaViral expert checks your page, talks to you, and sends the fixes to your WhatsApp. From KES 450, normally KES 1,000.</p>
 
         <ol class="lp-hire-steps">
-          <li><span class="hs-num">01</span><span class="hs-text"><b>Pick a package & pay</b><span>With M-Pesa, from KES 300.</span></span></li>
+          <li><span class="hs-num">01</span><span class="hs-text"><b>Pick a package & pay</b><span>With M-Pesa, from KES 450.</span></span></li>
           <li><span class="hs-num">02</span><span class="hs-text"><b>We check your page</b><span>Before we talk — so the advice is about you.</span></span></li>
           <li><span class="hs-num">03</span><span class="hs-text"><b>Get your fixes on WhatsApp</b><span>Clear steps you can do the same day.</span></span></li>
         </ol>
@@ -2051,7 +2017,7 @@ tbody td{padding:13px 16px;font-size:14px;}
         <div class="lp-hire-phone-glow"></div>
         <div class="lp-hire-device">
           <div class="lp-hire-screen">
-            <div class="lp-hire-fee-tag">From KES 300</div>
+            <div class="lp-hire-fee-tag"><s style="opacity:.7;margin-right:4px;">KES 1,000</s>From KES 450</div>
             <div class="lp-hire-callbar">Incoming call</div>
             <div class="lp-hire-avatar-ring"><div class="lp-hire-avatar">EV</div></div>
             <div class="lp-hire-callername">EndaViral Growth Team</div>
@@ -2513,6 +2479,7 @@ tbody td{padding:13px 16px;font-size:14px;}
       </div>
       <button class="logout" onclick="doLogout()" title="Sign out">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Log out</span>
       </button>
     </div>
   </aside>
@@ -2586,7 +2553,7 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div id="howToGuideTitle" class="nxo-title">Place your first order</div>
             <button id="howToGuideLearn" type="button" class="nxo-learn" onclick="acGoToCourse('basics')">How it works</button>
           </div>
-          <div class="nxo-lbl"><span id="howToGuideDesc">Pick a platform</span><button type="button" class="nxo-all" onclick="nxoStart('all')">All platforms</button></div>
+          <div class="nxo-lbl"><span id="howToGuideDesc">Pick a platform</span><button type="button" class="nxo-all" onclick="nxoStart('all')">See all platforms</button></div>
           <div class="nxo-plats">
             <button type="button" class="nxo-plat" data-plat="instagram" onclick="nxoStart('instagram')" title="Instagram"><span class="pt-icon" data-plat="instagram"></span><span class="nxo-pn">Instagram</span></button>
             <button type="button" class="nxo-plat" data-plat="tiktok" onclick="nxoStart('tiktok')" title="TikTok"><span class="pt-icon" data-plat="tiktok"></span><span class="nxo-pn">TikTok</span></button>
@@ -2646,7 +2613,7 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div class="promo-icon"><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg></div>
             <div class="promo-body">
               <div class="promo-title">Hire EndaViral</div>
-              <div class="promo-desc">Talk to a growth expert about your page. From KES 300</div>
+              <div class="promo-desc">Talk to a growth expert about your page. From KES 450</div>
             </div>
             <div class="promo-arrow">Open →</div>
           </div>
@@ -3615,10 +3582,10 @@ tbody td{padding:13px 16px;font-size:14px;}
               </select>
               <select id="consultTierFilter" onchange="loadAdminConsultations()" style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;">
                 <option value="">All packages</option>
-                <option value="smart_growth">Smart Growth Call · KES 300</option>
-                <option value="creator_plan">Creator Plan · KES 1,000</option>
-                <option value="business_plan">Business Plan · KES 2,500</option>
-                <option value="management">We Run It · KES 5,000/mo fee</option>
+                <option value="smart_growth">Smart Growth Call · KES 450</option>
+                <option value="creator_plan">Creator Plan · KES 1,150</option>
+                <option value="business_plan">Business Plan · KES 2,350</option>
+                <option value="management">We Run It · KES 6,500/mo fee</option>
                 <option value="quick_fix">Old: Quick Fix · KES 500</option>
                 <option value="growth_plan">Old: Growth Plan · KES 1,000</option>
                 <option value="money_plan">Old: Money Plan · KES 1,500</option>
@@ -5830,9 +5797,17 @@ async function placeOrder() {
 
 function startPaymentPoll() {
   stopPaymentPoll();
-  let attempts = 0;
+  let attempts = 0, busy = false, settled = false;
 
+  // The live push and the timer can both wake tick() at once; without this both saw "success" and sent
+  // /submit twice (the server only places it once, but the second call was wasted).
   async function tick() {
+    if (busy || settled) return;
+    busy = true;
+    try { await check(); } finally { busy = false; }
+  }
+
+  async function check() {
     attempts++;
     if (attempts > 24) {
       stopPaymentPoll();
@@ -5847,6 +5822,7 @@ function startPaymentPoll() {
     try {
       const status = await api(`/payments/status/${pendingCheckoutId}`);
       if (status.status === 'success' || status.status === 'completed') {
+        settled = true;
         stopPaymentPoll();
         try {
           await api(`/orders/${pendingOrderId}/submit`, { method:'POST' });
@@ -5859,6 +5835,7 @@ function startPaymentPoll() {
         loadDashboard();
         if (typeof walletRefresh === 'function') walletRefresh();
       } else if (status.status === 'failed' || status.status === 'cancelled') {
+        settled = true;
         stopPaymentPoll();
         const _usedWallet = document.getElementById('omPayWalletNote')?.style.display === 'flex';
         const failMsg = (status.status === 'cancelled'
@@ -6487,7 +6464,7 @@ body.ev-admin-view #ev-chat-widget{display:none!important;}
     "longitude": 36.817223
   },
   "areaServed": { "@type": "Country", "name": "Kenya" },
-  "priceRange": "KES 50 – KES 5,000",
+  "priceRange": "KES 50 – KES 6,500",
   "currenciesAccepted": "KES",
   "paymentAccepted": "M-Pesa",
   "contactPoint": {

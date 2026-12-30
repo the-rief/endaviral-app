@@ -1,7 +1,7 @@
 /* ════════════════════ HIRE ENDAVIRAL: TIERED BOOKING ════════════════════
  * Four packages, one modal:
- *   Smart Growth Call KES 300 → Creator Plan KES 1,000 → Business Plan KES 2,500
- *   → We Run It KES 5,000/month SERVICE FEE (growth services paid separately)
+ *   Smart Growth Call KES 450 → Creator Plan KES 1,150 → Business Plan KES 2,350
+ *   → We Run It KES 6,500/month SERVICE FEE (growth services paid separately)
  *
  * Step 1 — pick a package (skipped when a CTA passes a tier key)
  * Step 2 — account handle + goal (so the team reviews BEFORE the call),
@@ -19,13 +19,14 @@
  * HTML this expects: #consultBookModal and the ids referenced below.
  * ════════════════════════════════════════════════════════════════════════ */
 
+// Limited offer: `was` is the normal price, shown crossed out above the offer price.
 // Copy rules (customers found the old cards wordy and couldn't see why to
 // pay even KES 500): one "for you if…" line so people self-select in a
 // second, one plain promise, max 3–4 short bullets, one line on why the
 // price is worth it. Deliverables are unchanged — only the wording is.
 const CONSULT_TIERS = [
   {
-    key: 'smart_growth', name: 'Smart Growth Call', price: 300, per: '',
+    key: 'smart_growth', name: 'Smart Growth Call', price: 450, was: 1000, per: '',
     who: 'You want every shilling you spend on growth to count',
     outcome: 'Learn how to use EndaViral services for the best, longest-lasting growth.',
     bullets: [
@@ -35,11 +36,11 @@ const CONSULT_TIERS = [
       'A simple plan for your budget, sent to your WhatsApp',
     ],
     value: 'The right service at the right time grows your page further — and keeps it growing.',
-    cta: 'Book for KES 300',
+    cta: 'Book for KES 450',
     eta: 'within 48 hours',
   },
   {
-    key: 'creator_plan', name: 'Creator Plan', price: 1000, per: '', popular: true,
+    key: 'creator_plan', name: 'Creator Plan', price: 1150, was: 1500, per: '', popular: true,
     who: 'You\'re a creator who wants to grow and land brand deals',
     outcome: 'A clear 30-day plan to grow — and know what to charge brands.',
     bullets: [
@@ -49,12 +50,12 @@ const CONSULT_TIERS = [
       'Your rate card: what to charge brands',
       '7 days of WhatsApp help',
     ],
-    value: 'About KES 33 a day — and one brand deal pays it back.',
+    value: 'About KES 38 a day — and one brand deal pays it back.',
     cta: 'Get my creator plan',
     eta: 'within 48 hours',
   },
   {
-    key: 'business_plan', name: 'Business Plan', price: 2500, per: '',
+    key: 'business_plan', name: 'Business Plan', price: 2350, was: 3500, per: '',
     who: 'You run a business and want more customers from social media',
     outcome: 'Turn your page into a place that brings in customers.',
     bullets: [
@@ -69,7 +70,7 @@ const CONSULT_TIERS = [
     eta: 'within 24 hours',
   },
   {
-    key: 'management', name: 'We Run It', price: 5000, per: '/month', monthly: true,
+    key: 'management', name: 'We Run It', price: 6500, was: 8000, per: '/month', monthly: true,
     who: 'You\'re too busy to manage your page',
     outcome: 'We run your page. You run your business.',
     bullets: [
@@ -79,7 +80,7 @@ const CONSULT_TIERS = [
       'Monthly results report on WhatsApp',
       'No contract — stop any month',
     ],
-    note: 'KES 5,000 is our monthly service fee. EndaViral growth services (followers, views, boosts) are paid separately at normal prices — you approve each one.',
+    note: 'KES 6,500 is our monthly service fee. EndaViral growth services (followers, views, boosts) are paid separately at normal prices — you approve each one.',
     value: 'Like having a social media manager, without a full salary.',
     cta: 'Start this month',
     eta: 'within 24 hours',
@@ -138,8 +139,9 @@ function _tierCardsHTML(onclickFn) {
       ${t.popular ? '<span class="hv-tier-badge">Most popular</span>' : ''}
       <div class="hv-tier-head">
         <span class="hv-tier-name">${t.name}</span>
-        <span class="hv-tier-price">${_kes(t.price)}<small>${t.per}${t.monthly ? ' service fee' : ''}</small></span>
+        <span class="hv-tier-price">${t.was ? `<s class="hv-tier-was">${_kes(t.was)}</s>` : ''}${_kes(t.price)}<small>${t.per}${t.monthly ? ' service fee' : ''}</small></span>
       </div>
+      ${t.was ? `<div class="hv-tier-deal">Limited offer · you save ${_kes(t.was - t.price)}${t.monthly ? ' a month' : ''}</div>` : ''}
       <div class="hv-tier-who">For you if: ${t.who}</div>
       <div class="hv-tier-outcome">${t.outcome}</div>
       <ul class="hv-tier-list">${t.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
