@@ -1,7 +1,7 @@
 /* ════════════════════ HIRE ENDAVIRAL: TIERED BOOKING ════════════════════
  * Four packages, one modal:
  *   Smart Growth Call KES 450 → Creator Plan KES 1,150 → Business Plan KES 2,350
- *   → We Run It KES 6,500/month SERVICE FEE (growth services paid separately)
+ *   → We Run It KES 6,500/month (growth services paid separately)
  *
  * Step 1 — pick a package (skipped when a CTA passes a tier key)
  * Step 2 — account handle + goal (so the team reviews BEFORE the call),
@@ -122,7 +122,7 @@ function _tierCardsHTML(onclickFn) {
       ${t.popular ? '<span class="hv-tier-badge">Most popular</span>' : ''}
       <div class="hv-tier-head">
         <span class="hv-tier-name">${t.name}</span>
-        <span class="hv-tier-price">${t.was ? `<s class="hv-tier-was">${_kes(t.was)}</s>` : ''}${_kes(t.price)}<small>${t.per}${t.monthly ? ' service fee' : ''}</small></span>
+        <span class="hv-tier-price">${t.was ? `<s class="hv-tier-was">${_kes(t.was)}</s>` : ''}${_kes(t.price)}<small>${t.per}${t.monthly ? 'fee' : ''}</small></span>
       </div>
       ${t.was ? `<div class="hv-tier-deal">Limited offer · save ${_kes(t.was - t.price)}${t.monthly ? '/mo' : ''}</div>` : ''}
       <div class="hv-tier-who">For you if: ${t.who}</div>
