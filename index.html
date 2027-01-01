@@ -98,7 +98,7 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .lp-nav-cta{padding:10px 24px;background:linear-gradient(135deg,#3dd44a,#28a035);color:#fff;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;transition:all .2s;box-shadow:0 4px 14px rgba(61,212,74,.3);}
 .lp-nav-cta:hover{background:linear-gradient(135deg,#28a035,#1a6b23);transform:translateY(-1px);box-shadow:0 6px 20px rgba(61,212,74,.4);}
 
-.lp-hero{background:linear-gradient(135deg,#0a1628 0%,#0f2040 35%,#091a10 70%,#0d2b18 100%);min-height:88vh;display:flex;align-items:center;padding:80px 6%;position:relative;overflow:hidden;}
+.lp-hero{background:linear-gradient(135deg,#0a1628 0%,#0f2040 35%,#091a10 70%,#0d2b18 100%);min-height:88vh;display:flex;flex-wrap:wrap;align-content:center;align-items:center;padding:80px 6%;position:relative;overflow:hidden;}
 .lp-hero-mesh{position:absolute;inset:0;background:
   radial-gradient(ellipse 55% 65% at 75% 50%,rgba(61,212,74,.09) 0%,transparent 65%),
   radial-gradient(ellipse 40% 40% at 15% 80%,rgba(61,212,74,.05) 0%,transparent 60%),
@@ -180,6 +180,62 @@ body:has(#authWrap[style*="block"]) #ev-chat-widget{display:none!important;}
 .lp-step h3{font-size:15px;font-weight:800;color:#3dd44a;margin-bottom:10px;letter-spacing:.2px;}
 .lp-step p{color:#7a9aad;font-size:13.5px;line-height:1.6;}
 
+.lp-how{background:#0d1520;padding:48px 6%;text-align:center;}
+.lp-how h2{font-family:var(--font-display);font-size:clamp(22px,2.4vw,30px);font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:24px;}
+.lp-how-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:960px;margin:0 auto;padding:0;}
+.lp-how-steps li{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;}
+.lp-how-steps b{flex:none;width:32px;height:32px;border-radius:50%;background:#3dd44a;color:#06140a;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;}
+.lp-how-steps span{font-size:12.5px;color:#8fa0b5;line-height:1.35;}
+.lp-how-steps strong{display:block;color:#fff;font-size:14px;font-weight:700;margin-bottom:1px;}
+@media(max-width:768px){
+  .lp-how{padding:36px 5%;}
+  .lp-how h2{margin-bottom:16px;}
+  .lp-how-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .lp-how-steps li{padding:11px;gap:9px;}
+  .lp-how-steps b{width:26px;height:26px;font-size:12.5px;}
+  .lp-how-steps strong{font-size:13px;}
+  .lp-how-steps span{font-size:11.5px;}
+}
+/* Live numbers, right under the hero */
+.lp-live{position:relative;z-index:1;flex-basis:100%;width:100%;padding-top:48px;}
+.lp-live-inner{display:grid;backdrop-filter:blur(6px);grid-template-columns:repeat(3,1fr);max-width:880px;margin:0 auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:20px;}
+.lp-live-item{text-align:center;padding:24px 12px;}
+.lp-live-item+.lp-live-item{border-left:1px solid rgba(255,255,255,.08);}
+.lp-live-num{font-family:var(--font-display);font-size:clamp(28px,3.2vw,40px);font-weight:900;letter-spacing:-1px;line-height:1;color:#fff;}
+.lp-live-label{font-size:13.5px;color:#8fd19a;margin-top:8px;}
+@media(max-width:768px){
+  .lp-live{padding-top:32px;}
+  .lp-live-inner{border-radius:16px;}
+  .lp-live-item{padding:16px 6px;}
+  .lp-live-num{font-size:24px;}
+  .lp-live-label{font-size:11.5px;margin-top:5px;line-height:1.3;}
+}
+/* Popular right now (live prices) */
+.lp-popular{background:#f8faff;padding:80px 6%;border-top:1px solid #e8edf3;border-bottom:1px solid #e8edf3;}
+.lp-popular .lp-section-center{margin-bottom:36px;}
+.lp-popular h2{font-family:var(--font-display);font-size:clamp(26px,3vw,38px);font-weight:900;color:#131b27;letter-spacing:-1px;margin-bottom:10px;}
+.lp-popular .lp-section-center p{color:#5b6b80;font-size:15px;}
+.lp-pop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:960px;margin:0 auto;}
+.lp-pop-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid #e3e9f1;border-radius:16px;padding:18px 18px 16px;cursor:pointer;font:inherit;color:#131b27;transition:border-color .15s;}
+.lp-pop-card:hover,.lp-pop-card:focus-visible{border-color:#3dd44a;outline:none;}
+.lp-pop-top{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;margin-bottom:8px;}
+.lp-pop-top img{flex:none;}
+.lp-pop-price{font-family:var(--font-display);font-size:26px;font-weight:900;letter-spacing:-.5px;}
+.lp-pop-price s{font-size:14px;font-weight:600;color:#9aa5b4;margin-left:4px;}
+.lp-pop-per{font-size:12.5px;color:#6b7a8f;}
+.lp-pop-go{margin-top:12px;font-size:13px;font-weight:700;color:#1f9d2c;}
+.lp-pop-skel{min-height:146px;cursor:default;background:linear-gradient(90deg,#fff,#f1f4f9,#fff);background-size:200% 100%;animation:lpSkel 1.4s linear infinite;}
+@keyframes lpSkel{to{background-position:-200% 0;}}
+.lp-pop-plats{text-align:center;color:#6b7a8f;font-size:13.5px;max-width:720px;margin:22px auto 0;}
+@media(max-width:768px){
+  .lp-popular{padding:56px 5%;}
+  .lp-pop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .lp-pop-card{padding:14px;}
+  .lp-pop-top{font-size:12.5px;gap:7px;}
+  .lp-pop-top img{width:18px;height:18px;}
+  .lp-pop-price{font-size:20px;}
+  .lp-pop-per{font-size:11.5px;}
+}
 .lp-platforms{background:#f8faff;padding:60px 6%;border-top:1px solid #e8edf3;border-bottom:1px solid #e8edf3;}
 .lp-platforms-label{text-align:center;color:#9aa5b4;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;}
 .lp-platforms-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;max-width:800px;margin:0 auto;}
@@ -1854,11 +1910,6 @@ tbody td{padding:13px 16px;font-size:14px;}
             <div class="auth-switch" style="margin-top:14px;">No email? Check spam, or <a href="#" onclick="doForgotPassword(true);return false;">send a new code</a> · <a href="#" onclick="resetForgotForm();return false;">use a different email</a></div>
           </div>
         </div>
-        <div class="lp-hero-social-proof">
-          <div class="lp-avatars"><span>JM</span><span>AW</span><span>NK</span><span>SO</span><span>+</span></div>
-          <div class="lp-sp-text"><div class="lp-stars" aria-label="5 stars"><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg></div><strong>10,000+ creators &amp; businesses</strong>Trusted across Kenya</div>
-        </div>
-        <div class="lp-ticker"><span class="lp-ticker-dot"></span><span class="lp-ticker-text" id="lpTickerText"><svg class=ev-i aria-hidden=true><use href=#ev-rocket></use></svg> <b>Brenda</b> just boosted her TikTok in Nairobi</span></div>
       </div>
       <div class="lp-hero-visual">
         <div class="lp-visual-glow"></div>
@@ -1871,48 +1922,44 @@ tbody td{padding:13px 16px;font-size:14px;}
         <div class="lp-phone-frame"><img class="lp-rocket" src="endaviral_rocket_hero.svg" alt="EndaViral"/></div>
       </div>
     </div>
+    <div class="lp-live" id="lpStats" hidden>
+    <div class="lp-live-inner">
+      <div class="lp-live-item"><div class="lp-live-num" id="lpStatOrders">–</div><div class="lp-live-label">orders delivered</div></div>
+      <div class="lp-live-item"><div class="lp-live-num" id="lpStatCustomers">–</div><div class="lp-live-label">happy customers</div></div>
+      <div class="lp-live-item"><div class="lp-live-num" id="lpStatServices">–</div><div class="lp-live-label">services to choose from</div></div>
+    </div>
+  </div>
   </section>
 
-  <div class="lp-stats-bar">
-    <div class="lp-stats-inner">
-      <div class="lp-stat-item"><div class="lp-stat-num">10<span>K+</span></div><div class="lp-stat-label">Creators &amp; Businesses</div></div>
-      <div class="lp-stat-div"></div>
-      <div class="lp-stat-item"><div class="lp-stat-num">150<span>K+</span></div><div class="lp-stat-label">Orders Delivered</div></div>
-      <div class="lp-stat-div"></div>
-      <div class="lp-stat-item"><div class="lp-stat-num">3</div><div class="lp-stat-label">Ways To Grow — Grow, Learn, Earn</div></div>
-      <div class="lp-stat-div"></div>
-      <div class="lp-stat-item"><div class="lp-stat-num">24<span>/7</span></div><div class="lp-stat-label">Automated &amp; Available</div></div>
+  <!-- ════════════ POPULAR NOW: live prices from GET /landing ════════════ -->
+  <section class="lp-popular" id="popular">
+    <div class="lp-section-center lp-reveal">
+      <h2>Popular right now</h2>
+      <p>Today's prices. Pay by M-Pesa, delivery starts within minutes.</p>
     </div>
-  </div>
+    <div class="lp-pop-grid" id="lpPopular">
+      <div class="lp-pop-card lp-pop-skel"></div><div class="lp-pop-card lp-pop-skel"></div><div class="lp-pop-card lp-pop-skel"></div>
+      <div class="lp-pop-card lp-pop-skel"></div><div class="lp-pop-card lp-pop-skel"></div><div class="lp-pop-card lp-pop-skel"></div>
+    </div>
+    <p class="lp-pop-plats" id="lpPlatforms"></p>
+  </section>
 
-  <div class="lp-platforms">
-    <div class="lp-platforms-label">Platforms we support</div>
-    <div class="lp-platforms-row">
-      <div class="lp-plat-pill pp-ig"><img class="lp-plat-logo" src="/icons/platforms/instagram.svg" alt="" width="16" height="16"> Instagram</div>
-      <div class="lp-plat-pill pp-tt"><img class="lp-plat-logo" src="/icons/platforms/tiktok-dark.svg" alt="" width="16" height="16"> TikTok</div>
-      <div class="lp-plat-pill pp-yt"><img class="lp-plat-logo" src="/icons/platforms/youtube.svg" alt="" width="16" height="16"> YouTube</div>
-      <div class="lp-plat-pill pp-fb"><img class="lp-plat-logo" src="/icons/platforms/facebook.svg" alt="" width="16" height="16"> Facebook</div>
-      <div class="lp-plat-pill pp-tw"><img class="lp-plat-logo" src="/icons/platforms/x-dark.svg" alt="" width="16" height="16"> Twitter/X</div>
-      <div class="lp-plat-pill pp-tk"><img class="lp-plat-logo" src="/icons/platforms/telegram.svg" alt="" width="16" height="16"> Telegram</div>
-      <div class="lp-plat-pill pp-sp"><img class="lp-plat-logo" src="/icons/platforms/spotify.svg" alt="" width="16" height="16"> Spotify</div>
-      <div class="lp-plat-pill pp-sc"><img class="lp-plat-logo" src="/icons/platforms/snapchat.svg" alt="" width="16" height="16"> Snapchat</div>
-      <div class="lp-plat-pill pp-li"><img class="lp-plat-logo" src="/icons/platforms/linkedin.svg" alt="" width="16" height="16"> LinkedIn</div>
-      <div class="lp-plat-pill pp-th"><img class="lp-plat-logo" src="/icons/platforms/threads-dark.svg" alt="" width="16" height="16"> Threads</div>
-      <div class="lp-plat-pill pp-dc"><img class="lp-plat-logo" src="/icons/platforms/discord.svg" alt="" width="16" height="16"> Discord</div>
-      <div class="lp-plat-pill pp-tc"><img class="lp-plat-logo" src="/icons/platforms/twitch.svg" alt="" width="16" height="16"> Twitch</div>
-      <div class="lp-plat-pill pp-kc"><img class="lp-plat-logo" src="/icons/platforms/kick.svg" alt="" width="16" height="16"> Kick</div>
-      <div class="lp-plat-pill pp-sd"><img class="lp-plat-logo" src="/icons/platforms/soundcloud.svg" alt="" width="16" height="16"> SoundCloud</div>
-      <div class="lp-plat-pill pp-vm"><img class="lp-plat-logo" src="/icons/platforms/vimeo.svg" alt="" width="16" height="16"> Vimeo</div>
-      <div class="lp-plat-pill pp-qa"><img class="lp-plat-logo" src="/icons/platforms/quora.svg" alt="" width="16" height="16"> Quora</div>
-    </div>
-  </div>
+  <section class="lp-how" id="how">
+    <h2>How it works</h2>
+    <ol class="lp-how-steps">
+      <li><b>1</b><span><strong>Sign up</strong>It's free</span></li>
+      <li><b>2</b><span><strong>Pick a service</strong>Paste your link</span></li>
+      <li><b>3</b><span><strong>Pay by M-Pesa</strong>Enter your PIN</span></li>
+      <li><b>4</b><span><strong>Watch it deliver</strong>Track it live</span></li>
+    </ol>
+  </section>
 
   <!-- ════════════ THREE PILLARS: GROW / LEARN / EARN ════════════ -->
   <section class="lp-pillars-section" id="pillars">
     <div class="lp-section-center lp-reveal">
       <span class="lp-section-eyebrow">One Platform, Three Ways To Win</span>
       <h2>Everything a creator or brand needs</h2>
-      <p>EndaViral isn't just an SMM panel. It's Kenya's Creator Growth Platform — grow your following, learn what actually works, and turn it into income. One continuous loop.</p>
+      <p>Grow your following, learn what actually works, and turn it into paid work.</p>
     </div>
 
     <!-- Signature centerpiece: the Orbit Loop -->
@@ -1929,14 +1976,12 @@ tbody td{padding:13px 16px;font-size:14px;}
 
       <!-- GROW -->
       <div class="lp-pillar-card lp-pillar-grow lp-reveal">
-        <span class="lp-pillar-ghost-num">01</span>
-        <div class="lp-pillar-corner"></div>
         <span class="lp-pillar-badge">Grow</span>
         <span class="lp-pillar-icon"><svg class=ev-i aria-hidden=true><use href=#ev-rocket></use></svg></span>
         <h3>Social Media Growth</h3>
         <p class="lp-pillar-desc">Followers, views, likes and engagement across every major platform — delivered fast and paid instantly via M-Pesa.</p>
         <ul class="lp-pillar-list">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 50+ services across 6 platforms</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Services for every major platform</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Delivery starts within minutes</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Pay instantly with M-Pesa</li>
         </ul>
@@ -1945,8 +1990,6 @@ tbody td{padding:13px 16px;font-size:14px;}
 
       <!-- LEARN -->
       <div class="lp-pillar-card lp-pillar-learn lp-reveal" id="academy">
-        <span class="lp-pillar-ghost-num">02</span>
-        <div class="lp-pillar-corner"></div>
         <span class="lp-pillar-badge">Learn</span>
         <span class="lp-pillar-icon"><svg class=ev-i aria-hidden=true><use href=#ev-graduation></use></svg></span>
         <h3>Creator Academy</h3>
@@ -1960,9 +2003,7 @@ tbody td{padding:13px 16px;font-size:14px;}
       </div>
 
       <!-- EARN -->
-      <div class="lp-pillar-card lp-pillar-earn lp-reveal" id="marketplace-pillar">
-        <span class="lp-pillar-ghost-num">03</span>
-        <div class="lp-pillar-corner"></div>
+      <div class="lp-pillar-card lp-pillar-earn lp-reveal" id="marketplace">
         <span class="lp-pillar-badge">Earn</span>
         <span class="lp-pillar-icon"><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg></span>
         <h3>Creator Marketplace</h3>
@@ -2119,178 +2160,7 @@ tbody td{padding:13px 16px;font-size:14px;}
     <p class="lp-guides-note">Sign in or create a free account, pay by M-Pesa, and your PDF is ready to download. No card needed.</p>
   </section>
 
-  <!-- ════════════ ECOSYSTEM JOURNEY: ALTERNATING PATH ════════════ -->
-  <section class="lp-journey-section" id="journey">
-    <div class="lp-section-center lp-reveal">
-      <span class="lp-section-eyebrow">The EndaViral Journey</span>
-      <h4>From zero followers to your first payout</h4>
-      <p>One connected path — not three separate products. Every step compounds into the next.</p>
-    </div>
-    <div class="lp-journey-wrap">
-      <div class="lp-journey-line" aria-hidden="true"></div>
-      <div class="lp-journey-pulse" aria-hidden="true"></div>
-      <div class="lp-journey-stages">
 
-        <div class="lp-journey-row lj-left lp-reveal">
-          <div class="ljr-card"><h4>Join EndaViral</h4><p>Create your free account in under a minute — no cost, no card required.</p></div>
-          <div class="ljr-marker mk-green"><span class="ljr-step">01</span><svg class=ev-i aria-hidden=true><use href=#ev-user></use></svg></div>
-          <div class="ljr-spacer"></div>
-        </div>
-
-        <div class="lp-journey-row lj-right lp-reveal">
-          <div class="ljr-spacer"></div>
-          <div class="ljr-marker mk-blue"><span class="ljr-step">02</span><svg class=ev-i aria-hidden=true><use href=#ev-graduation></use></svg></div>
-          <div class="ljr-card"><h4>Learn at Creator Academy</h4><p>Work through bite-sized, research-backed courses built for the Kenyan market.</p></div>
-        </div>
-
-        <div class="lp-journey-row lj-left lp-reveal">
-          <div class="ljr-card"><h4>Grow Your Following</h4><p>Put it into practice — order real growth across every platform you use.</p></div>
-          <div class="ljr-marker mk-green"><span class="ljr-step">03</span><svg class=ev-i aria-hidden=true><use href=#ev-rocket></use></svg></div>
-          <div class="ljr-spacer"></div>
-        </div>
-
-        <div class="lp-journey-row lj-right lp-reveal">
-          <div class="ljr-spacer"></div>
-          <div class="ljr-marker mk-blue"><span class="ljr-step">04</span><svg class=ev-i aria-hidden=true><use href=#ev-check-circle></use></svg></div>
-          <div class="ljr-card"><h4>Get Verified</h4><p>Build a creator profile brands can trust, backed by your growth and completed courses.</p></div>
-        </div>
-
-        <div class="lp-journey-row lj-left lp-reveal">
-          <div class="ljr-card"><h4>Apply on Marketplace</h4><p>Browse live campaigns from Kenyan brands and apply directly from your dashboard.</p></div>
-          <div class="ljr-marker mk-gold"><span class="ljr-step">05</span><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg></div>
-          <div class="ljr-spacer"></div>
-        </div>
-
-        <div class="lp-journey-row lj-right lp-reveal">
-          <div class="ljr-spacer"></div>
-          <div class="ljr-marker mk-gold"><span class="ljr-step">06</span><svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg></div>
-          <div class="ljr-card"><h4>Earn Your First KES</h4><p>Get paid straight to M-Pesa the moment a brand approves your work.</p></div>
-        </div>
-
-        <div class="lp-journey-row lj-left lp-reveal">
-          <div class="ljr-card"><h4>Reinvest &amp; Scale</h4><p>Turn today's earnings into tomorrow's growth — and the loop starts again.</p></div>
-          <div class="ljr-marker mk-green"><span class="ljr-step">07</span><svg class=ev-i aria-hidden=true><use href=#ev-repeat></use></svg></div>
-          <div class="ljr-spacer"></div>
-        </div>
-
-      </div>
-      <div class="lp-journey-loopback lp-reveal">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>
-        <span>Back to Grow — the loop never stops</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="lp-section" id="why">
-    <div class="lp-section-center">
-      <span class="lp-section-eyebrow">Why EndaViral</span>
-      <h2>Built different from every SMM panel</h2>
-      <p>Most panels only sell followers. EndaViral pairs growth with real education and real income — so momentum doesn't stop at the numbers.</p>
-    </div>
-    <div class="lp-features-grid">
-      <div class="lp-feature-card"><div class="lp-feature-icon"><svg class=ev-i aria-hidden=true><use href=#ev-thumbs-up></use></svg></div><div class="lp-feature-tag">Quality First</div><h3>High Quality Services</h3><p>Real, lasting engagement delivered every single order.</p></div>
-      <div class="lp-feature-card"><div class="lp-feature-icon"><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg></div><div class="lp-feature-tag">Local Payments</div><h3>Pay via M-Pesa</h3><p>Pay easily through your M-Pesa. No international cards needed.</p></div>
-      <div class="lp-feature-card"><div class="lp-feature-icon"><svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg></div><div class="lp-feature-tag">Best Value</div><h3>Very Low Prices</h3><p>Get premium social growth without breaking the bank.</p></div>
-      <div class="lp-feature-card"><div class="lp-feature-icon"><svg class=ev-i aria-hidden=true><use href=#ev-zap></use></svg></div><div class="lp-feature-tag">Automated</div><h3>Instant Delivery</h3><p>Place an order and watch results start coming in within minutes.</p></div>
-    </div>
-  </section>
-
-  <!-- ════════════ DEDICATED MARKETPLACE SECTION: BUSINESSES + CREATORS ════════════ -->
-  <section class="lp-mp-section" id="marketplace">
-    <div class="lp-section-center lp-reveal">
-      <span class="lp-section-eyebrow">The Creator Marketplace</span>
-      <h2>Where Kenyan brands meet Kenyan creators</h2>
-      <p>Marketplace isn't a side feature — it's where growth and skills turn into real income. Businesses find creators who are already growing, creators find paid work, and every payment moves through M-Pesa.</p>
-    </div>
-
-    <!-- PLACEHOLDER FIGURES — replace with real, verified numbers before launch -->
-    <div class="lp-mp-stats lp-reveal">
-      <div class="lp-mp-stat"><div class="lp-mp-stat-num">KES 1.05M<span>+</span></div><div class="lp-mp-stat-label">Paid to Creators</div></div>
-      <div class="lp-mp-stat"><div class="lp-mp-stat-num">189<span>+</span></div><div class="lp-mp-stat-label">Campaigns Completed</div></div>
-      <div class="lp-mp-stat"><div class="lp-mp-stat-num">103<span>+</span></div><div class="lp-mp-stat-label">Businesses Hiring</div></div>
-      <div class="lp-mp-stat"><div class="lp-mp-stat-num">KES 5,750</div><div class="lp-mp-stat-label">Avg. Creator Payout</div></div>
-    </div>
-
-    <div class="lp-mp-grid">
-      <div class="lp-mp-card lp-mp-biz lp-reveal">
-        <span class="lp-mp-badge">For Businesses</span>
-        <h3>Hire creators who already have the numbers</h3>
-        <p class="lp-mp-desc">Post a campaign once and reach creators actively growing on the platforms your customers use — no agency, no back-and-forth.</p>
-        <ol class="lp-mp-list">
-          <li><span class="lp-mp-step-num">1</span>Post your campaign &amp; budget</li>
-          <li><span class="lp-mp-step-num">2</span>Review creator applications</li>
-          <li><span class="lp-mp-step-num">3</span>Approve the work you receive</li>
-          <li><span class="lp-mp-step-num">4</span>Pay securely via M-Pesa</li>
-        </ol>
-        <a href="#" class="lp-mp-btn lp-mp-btn-biz" onclick="showReg();document.getElementById('regBox').scrollIntoView({behavior:'smooth'});return false;">Post a Campaign →</a>
-      </div>
-
-      <div class="lp-mp-card lp-mp-creator lp-reveal">
-        <span class="lp-mp-badge">For Creators</span>
-        <h3>Turn your following into income</h3>
-        <p class="lp-mp-desc">Build a profile, apply to live campaigns from Kenyan businesses, and get paid the moment your work is approved.</p>
-        <ol class="lp-mp-list">
-          <li><span class="lp-mp-step-num">1</span>Build your creator profile</li>
-          <li><span class="lp-mp-step-num">2</span>Apply to open campaigns</li>
-          <li><span class="lp-mp-step-num">3</span>Submit your content</li>
-          <li><span class="lp-mp-step-num">4</span>Get paid straight to M-Pesa</li>
-        </ol>
-        <a href="#" class="lp-mp-btn lp-mp-btn-creator" onclick="showReg();document.getElementById('regBox').scrollIntoView({behavior:'smooth'});return false;">Browse Campaigns →</a>
-      </div>
-    </div>
-
-    <p class="lp-mp-note">Open to Kenyan businesses of any size — from independent brands to established companies — and to any creator ready to work professionally.</p>
-  </section>
-
-  <!-- ════════════ SUCCESS STORIES ════════════ -->
-  <!-- PLACEHOLDER TESTIMONIALS — replace names, avatars and figures with real, verifiable creator/business stories before launch -->
-  <section class="lp-stories-section" id="stories">
-    <div class="lp-section-center lp-reveal">
-      <span class="lp-section-eyebrow">Success Stories</span>
-      <h2>Real creators, real earnings</h2>
-      <p>Illustrative examples of the journey EndaViral is built around — swap in your own creators' verified stories before launch.</p>
-    </div>
-    <div class="lp-stories-grid">
-      <div class="lp-story-card lp-reveal">
-        <p class="lp-story-quote">"I started with under a thousand followers. Creator Academy taught me what actually works, and within two months I had my first paid campaign."</p>
-        <div class="lp-story-person">
-          <div class="lp-story-avatar" style="background:linear-gradient(135deg,#3dd44a,#1a6b23);">M</div>
-          <div><div class="lp-story-name">Mary, Nairobi</div><div class="lp-story-role">TikTok Creator</div></div>
-        </div>
-        <span class="lp-story-stat"><svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg> Earned KES 12,000</span>
-      </div>
-      <div class="lp-story-card lp-reveal">
-        <p class="lp-story-quote">"Growth services got me to 20K followers fast. Once I had the numbers, brands started reaching out through the Marketplace on their own."</p>
-        <div class="lp-story-person">
-          <div class="lp-story-avatar" style="background:linear-gradient(135deg,#2196f3,#1467b3);">J</div>
-          <div><div class="lp-story-name">John, Mombasa</div><div class="lp-story-role">Instagram Creator</div></div>
-        </div>
-        <span class="lp-story-stat"><svg class=ev-i aria-hidden=true><use href=#ev-coins></use></svg> Earned KES 35,000</span>
-      </div>
-      <div class="lp-story-card lp-reveal">
-        <p class="lp-story-quote">"We posted one campaign and had qualified creator applications within a day. Approvals and payments all happen from one dashboard."</p>
-        <div class="lp-story-person">
-          <div class="lp-story-avatar" style="background:linear-gradient(135deg,#ffb020,#f2891a);">A</div>
-          <div><div class="lp-story-name">Amina's Boutique</div><div class="lp-story-role">Business, Nakuru</div></div>
-        </div>
-        <span class="lp-story-stat"><svg class=ev-i aria-hidden=true><use href=#ev-briefcase></use></svg> 8 Campaigns Completed</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="lp-dark-section" id="how">
-    <div class="lp-section-center">
-      <span class="lp-section-eyebrow">Simple Process</span>
-      <h2>How ordering a growth service works</h2>
-      <p>The fastest pillar to start with — place your first order in under two minutes.</p>
-    </div>
-    <div class="lp-steps">
-      <div class="lp-step"><div class="lp-step-num">1</div><span class="lp-step-icon"><svg class=ev-i aria-hidden=true><use href=#ev-user></use></svg></span><h3>Register &amp; Log In</h3><p>Create your free account and log in to access your growth dashboard.</p></div>
-      <div class="lp-step"><div class="lp-step-num">2</div><span class="lp-step-icon"><svg class=ev-i aria-hidden=true><use href=#ev-target></use></svg></span><h3>Select SMM Services</h3><p>Pick your desired services from 50+ options and submit your social media link.</p></div>
-      <div class="lp-step"><div class="lp-step-num">3</div><span class="lp-step-icon"><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg></span><h3>Enter M-pesa Number</h3><p>Wait for M-pesa prompt, enter PIN and pay instantly.</p></div>
-      <div class="lp-step"><div class="lp-step-num">4</div><span class="lp-step-icon"><svg class=ev-i aria-hidden=true><use href=#ev-rocket></use></svg></span><h3>Enjoy Quick Results</h3><p>Watch your numbers grow in real time.</p></div>
-    </div>
-  </section>
 
   <section class="lp-faq" id="faq">
     <div class="lp-section-center">
@@ -2331,7 +2201,7 @@ tbody td{padding:13px 16px;font-size:14px;}
           <img src="EndaViral-logo.png" alt="EndaViral" onerror="this.style.display='none'"/>
           <span>Enda<em>Viral</em></span>
         </div>
-        <p>Kenya's Creator Growth Platform. Grow your social media, learn at Creator Academy, and earn through our Marketplace — pay and get paid via M-Pesa. Trusted by 10,000+ Kenyan creators &amp; businesses.</p>
+        <p>Kenya's Creator Growth Platform. Grow your social media, learn at Creator Academy, and earn through our Marketplace — pay and get paid via M-Pesa.</p>
         <div class="lp-footer-social">
           <a href="https://www.tiktok.com/@endaviral" target="_blank" rel="noopener" title="TikTok" aria-label="EndaViral on TikTok"><img src="/icons/platforms/tiktok.svg" alt="" width="17" height="17"></a>
           <a href="https://www.instagram.com/endaviral" target="_blank" rel="noopener" title="Instagram" aria-label="EndaViral on Instagram"><img src="/icons/platforms/instagram.svg" alt="" width="17" height="17"></a>
@@ -4758,26 +4628,49 @@ function toggleFaq(el) {
   el.querySelector('.lp-faq-icon').textContent = el.classList.contains('open') ? '−' : '+';
 }
 
-// ── Hero live activity ticker (illustrative, rotates for atmosphere) ──
-const lpTickerFeed = [
-  evIcon('rocket') + ' <b>Brenda</b> just boosted her TikTok in Nairobi',
-  evIcon('graduation') + ' <b>James</b> completed the "AI for Creators" course',
-  evIcon('briefcase') + ' <b>Amina</b> got hired for a brand campaign — KES 4,500',
-  evIcon('rocket') + ' <b>Kevin</b> grew his Instagram following in Mombasa',
-  evIcon('coins') + ' <b>Faith</b> just cashed out her referral earnings',
-  evIcon('graduation') + ' <b>Otieno</b> unlocked a premium course with loyalty points',
-];
-(function lpStartTicker(){
-  const el = document.getElementById('lpTickerText');
-  if (!el) return;
-  let i = 0;
-  setInterval(() => {
-    i = (i + 1) % lpTickerFeed.length;
-    el.style.opacity = '0';
-    setTimeout(() => { el.innerHTML = lpTickerFeed[i]; el.style.opacity = '1'; }, 300);
-  }, 4200);
-  el.style.transition = 'opacity .3s';
-})();
+// ── Landing: real numbers + today's prices (GET /landing, no login) ──
+const _LP_PLAT = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', twitter: 'X (Twitter)',
+  telegram: 'Telegram', spotify: 'Spotify', snapchat: 'Snapchat', linkedin: 'LinkedIn', threads: 'Threads', discord: 'Discord',
+  twitch: 'Twitch', kick: 'Kick', soundcloud: 'SoundCloud', vimeo: 'Vimeo', quora: 'Quora' };
+const _LP_ICON = { tiktok: 'tiktok-dark', twitter: 'x-dark', threads: 'threads-dark' };
+const _LP_TYPE = { views: 'Views', followers: 'Followers', likes: 'Likes' };
+const _lpE = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function _lpNum(n) {
+  if (n >= 1e6) return (Math.floor(n / 1e5) / 10) + 'M';
+  if (n >= 1e4) return Math.floor(n / 1e3).toLocaleString('en-KE') + 'K';
+  return Number(n).toLocaleString('en-KE');
+}
+async function lpLoadLanding() {
+  const grid = document.getElementById('lpPopular');
+  if (!grid) return;
+  let d;
+  try {
+    const r = await fetch(API + '/landing');
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (_) { document.getElementById('popular')?.setAttribute('hidden', ''); return; }
+  const st = d.stats || {};
+  if (st.orders_delivered) {
+    document.getElementById('lpStatOrders').textContent = _lpNum(st.orders_delivered);
+    document.getElementById('lpStatCustomers').textContent = _lpNum(st.customers || 0);
+    document.getElementById('lpStatServices').textContent = _lpNum(st.services || 0);
+    document.getElementById('lpStats').hidden = false;
+  }
+  const pop = d.popular || [];
+  if (!pop.length) { document.getElementById('popular').hidden = true; return; }
+  const kes = n => 'KES ' + Math.round(n).toLocaleString('en-KE');
+  grid.innerHTML = pop.map(x => `
+    <button type="button" class="lp-pop-card" onclick="showReg()">
+      <span class="lp-pop-top"><img src="/icons/platforms/${_LP_ICON[x.platform] || x.platform}.svg" alt="" width="22" height="22">${_lpE(_LP_PLAT[x.platform] || x.platform)} ${_lpE(_LP_TYPE[x.type] || x.type)}</span>
+      <span class="lp-pop-price">${kes(x.rate)}${x.was_rate ? ` <s>${kes(x.was_rate)}</s>` : ''}</span>
+      <span class="lp-pop-per">per 1,000 · from ${x.min.toLocaleString('en-KE')}</span>
+      <span class="lp-pop-go">Order</span>
+    </button>`).join('');
+  const plats = (d.platforms || []).map(p => _LP_PLAT[p]).filter(Boolean);
+  if (plats.length) document.getElementById('lpPlatforms').textContent = 'Also on ' + plats.filter(n => !pop.some(x => _LP_PLAT[x.platform] === n)).join(', ') + '.';
+}
+lpLoadLanding();
+
 
 // ── Scroll-reveal for landing page sections ──
 function lpObserveReveal(nodeList) {
