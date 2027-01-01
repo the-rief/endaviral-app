@@ -195,6 +195,7 @@
     release: ['↩️', 'Returned'],
     adjust:  ['🛠️', 'Adjustment'],
     deposit: ['🏦', 'Bank transfer added'],
+    free_order: ['🎁', 'Free order credit'],
   };
   window.walletRenderPage = async function (useCache) {
     _css();

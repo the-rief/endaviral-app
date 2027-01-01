@@ -2133,10 +2133,7 @@ async function acGoToCourse(moduleId) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 })();
 
-function _acScrollToPremium() {
-  const el = document.getElementById('ac-premium-section');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
+function _acScrollToPremium() { _acSetTab('premium'); }
 
 function _acRenderModCard(mod, state) {
   const mp = _acModuleProgress(state, mod);
@@ -2168,24 +2165,84 @@ function _acRenderModCard(mod, state) {
   </div>`;
 }
 
+// Academy home: one slim header, a "Continue" row, then ONE list at a time
+// (Free · Premium · PDF guides) so the page isn't a wall of boxes.
+let _acTab = 'free';
+
+function _acInjectTidyStyles() {
+  if (document.getElementById('acTidyStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'acTidyStyles';
+  st.textContent = `
+    .act-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:2px 0 18px;}
+    .act-title{font-size:20px;font-weight:800;color:var(--white);letter-spacing:-.2px;}
+    .act-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+    .act-level{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.5;}
+    .act-level b{color:var(--white);font-weight:700;}
+    .act-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:8px;}
+    .act-bar i{display:block;height:100%;border-radius:6px;background:var(--green);}
+    .act-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--muted);margin:-8px 0 20px;padding:0 4px;}
+    .act-meta b{color:var(--white);font-weight:700;}
+    .act-cont{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--border);cursor:pointer;margin-bottom:22px;}
+    .act-cont:hover{border-color:rgba(61,212,74,.5);}
+    .act-cont .ac-mod-icon{--ac-cbg:rgba(61,212,74,.12);--ac-cbd:rgba(61,212,74,.3);}
+    .act-cont-b{flex:1;min-width:0;}
+    .act-cont-k{font-size:12px;color:var(--muted);}
+    .act-cont-t{font-size:14.5px;font-weight:700;color:var(--white);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .act-cont-btn{flex-shrink:0;background:var(--green);color:#06140a;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;}
+    .act-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto;}
+    .act-tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:10px 14px;margin-bottom:-1px;cursor:pointer;}
+    .act-tab span{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px;}
+    .act-tab.on{color:var(--white);border-bottom-color:var(--green);}
+    .act-note{font-size:12.5px;color:var(--muted);margin:-6px 0 14px;}
+    #sec-academy .ac-modcard,#sec-academy .ac-modcard.locked,#sec-academy .ac-modcard.done{border-color:var(--border);}
+    #sec-academy .ac-modcard:hover{transform:none;box-shadow:none;border-color:rgba(255,255,255,.22);}
+    #sec-academy .ac-guide{background:var(--card);border-color:var(--border);}
+    #sec-academy .ac-guide.owned{border-color:rgba(61,212,74,.4);}
+    @media(max-width:520px){
+      .act-level{text-align:left;}
+      .act-cont-btn{padding:8px 12px;}
+      .act-tab{padding:10px 10px;font-size:13.5px;}
+    }`;
+  document.head.appendChild(st);
+}
+
 function _acRenderHome(sec, state) {
   _acInjectHomeStyles();
   _acInjectGuideStyles();
+  _acInjectTidyStyles();
   const total   = _acTotalLessons();
   const done    = _acCompletedCount(state);
   const pct     = total ? Math.round((done / total) * 100) : 0;
   const level   = _acLevelFor(state.xp);
   const nextLvl = ACADEMY_LEVELS.find(l => l.min > state.xp);
-  const xpToNext = nextLvl ? (nextLvl.min - state.xp) : 0;
   const streak  = state.streak.count || 0;
 
-  const freeMods   = ACADEMY_MODULES.filter(m => !(m.premium && !_acIsPurchased(state, m.id)));
-  const lockedMods = ACADEMY_MODULES.filter(m => m.premium && !_acIsPurchased(state, m.id));
-  const recoMods   = _acRecommendedPro(state, 2);
-  const startMod   = ACADEMY_MODULES.find(m => m.id === 'basics');
-  const startProg  = startMod ? _acModuleProgress(state, startMod) : null;
-  const showStart  = startMod && startProg && startProg.done < startProg.total;
-  const anyStarted = ACADEMY_MODULES.some(m => !m.premium && _acModuleProgress(state, m).done > 0);
+  const freeMods    = ACADEMY_MODULES.filter(m => !m.premium);
+  const premiumMods = ACADEMY_MODULES.filter(m => m.premium);
+  const lockedMods  = premiumMods.filter(m => !_acIsPurchased(state, m.id));
+  const minPremium  = lockedMods.length ? Math.min(...lockedMods.map(m => _acPriceFor(m, state))) : 0;
+
+  // Continue: the first open course that's started but not finished;
+  // new learners get "How EndaViral Works".
+  const open = ACADEMY_MODULES.filter(m => !(m.premium && !_acIsPurchased(state, m.id)));
+  let cont = open.find(m => { const p = _acModuleProgress(state, m); return p.done > 0 && p.done < p.total; });
+  let contNew = false;
+  if (!cont) { const b = open.find(m => m.id === 'basics'); if (b && _acModuleProgress(state, b).done === 0) { cont = b; contNew = true; } }
+  const contP = cont ? _acModuleProgress(state, cont) : null;
+
+  if (!['free', 'premium', 'guides'].includes(_acTab)) _acTab = 'free';
+  const tab = (id, label, n) => `<button type="button" class="act-tab${_acTab === id ? ' on' : ''}" onclick="_acSetTab('${id}')">${label}<span>${n}</span></button>`;
+
+  let list = '';
+  if (_acTab === 'free') {
+    list = `<div class="ac-modgrid">${freeMods.map(m => _acRenderModCard(m, state)).join('')}</div>`;
+  } else if (_acTab === 'premium') {
+    list = (lockedMods.length ? `<div class="act-note">Step-by-step courses from KSh ${minPremium}. Pay with M-Pesa or your reward points.</div>` : '')
+      + `<div class="ac-modgrid">${premiumMods.map(m => _acRenderModCard(m, state)).join('')}</div>`;
+  } else {
+    list = `<div class="ac-guides" id="ac-guides">${_acGuidesInner()}</div>`;
+  }
 
   sec.innerHTML = `
   <div class="ac-hero">
@@ -2196,11 +2253,10 @@ function _acRenderHome(sec, state) {
       <div class="ac-hero-copy">
         <div class="ac-hero-kicker">CREATOR ACADEMY</div>
         <div class="ac-hero-title">Grow your social media with Free Courses</div>
-        <div class="ac-hero-sub">Start free, earn points as you go, then go deeper with step-by-step premium courses from KSh 50</div>
       </div>
       <div class="ac-hero-level">
         <div class="ac-hero-level-top"><span>${_acIcon(level.icon)}</span><span>${esc(level.name)}</span></div>
-        <div class="ac-hero-level-xp">${state.xp} learning points${nextLvl ? ` <span class="ac-hero-level-next">· ${xpToNext} more to level up</span>` : ' · Max level'}</div>
+        <div class="ac-hero-level-xp">${state.xp} learning points${nextLvl ? ` <span class="ac-hero-level-next">· ${nextLvl.min - state.xp} more to level up</span>` : ' · Max level'}</div>
       </div>
     </div>
     <div class="ac-hero-progress">
@@ -2208,87 +2264,38 @@ function _acRenderHome(sec, state) {
       <div class="ac-hero-progress-label"><span>${done}/${total} lessons complete</span><span>${pct}% through the Academy</span></div>
     </div>
   </div>
-
-  ${showStart ? `
-  <div class="ac-start" onclick="_acOpenModule('basics')">
-    <div class="ac-start-icon">${_acIcon(startMod.icon)}</div>
-    <div class="ac-start-body">
-      <div class="ac-start-kicker">${startProg.done ? 'CONTINUE WHERE YOU LEFT OFF' : 'NEW HERE? START HERE'}</div>
-      <div class="ac-start-title">${esc(startMod.title)}</div>
-      <div class="ac-start-sub">${startMod.lessons.length} short lessons · how to order, pay with M-Pesa, track delivery and earn free orders${startProg.done ? ` · ${startProg.done}/${startProg.total} done` : ''}</div>
-    </div>
-    <button class="ac-start-btn" onclick="event.stopPropagation();_acOpenModule('basics')">${startProg.done ? 'Continue →' : 'Start →'}</button>
-  </div>` : ''}
-
-  ${recoMods.length ? `
-  <div class="ac-reco">
-    <div class="ac-group-hd" style="margin-top:0;"><span class="t"><svg class=ev-i aria-hidden=true><use href=#ev-crown></use></svg> ${anyStarted ? 'Recommended for you' : 'Popular premium courses'}</span><span class="line"></span></div>
-    <div class="ac-reco-list">
-      ${recoMods.map(m => `
-      <div class="ac-reco-row" onclick="_acOpenModule('${m.id}')">
-        <div class="i">${_acIcon(m.icon)}</div>
-        <div class="t">${esc(m.title)}</div>
-        <div class="w">${m.lessons.length} lessons · ${esc(m.blurb)}</div>
-        <div class="p">KSh ${_acPriceFor(m, state)} ›</div>
-      </div>`).join('')}
-    </div>
-  </div>` : ''}
-
-  <div id="ac-guides-section">
-    <div class="ac-group-hd" style="margin-top:0;"><span class="t"><svg class=ev-i aria-hidden=true><use href=#ev-book></use></svg> Premium Guides · PDF</span><span class="n">from KSh ${Math.min(...ACADEMY_GUIDES.map(g => g.priceKes))}</span><span class="line"></span></div>
-    <div class="ac-guides" id="ac-guides">${_acGuidesInner()}</div>
+  <div class="act-meta">
+    <span><b>${streak}</b> day streak</span>
+    <span><b>${state.moduleBadges.length}/${ACADEMY_MODULES.length}</b> certificates</span>
+    <span><b>${(state.pointsBalance || 0).toLocaleString()}</b> reward points</span>
   </div>
-
-  ${lockedMods.length > recoMods.length ? `
-  <div class="ac-premium-teaser" onclick="_acScrollToPremium()">
-    <div class="ac-premium-teaser-icon"><svg class=ev-i aria-hidden=true><use href=#ev-crown></use></svg></div>
-    <div class="ac-premium-teaser-body">
-      <div class="ac-premium-teaser-title">See all ${lockedMods.length} premium courses — from KSh ${Math.min(...lockedMods.map(m => m.priceKes || ACADEMY_PREMIUM_PRICE_KES))}</div>
-      <div class="ac-premium-teaser-sub">Deeper, step-by-step guides beyond the free lessons. Pay with M-Pesa or use your reward points.</div>
-    </div>
-    <div class="ac-premium-teaser-arrow">↓</div>
-  </div>` : ''}
 
   ${state.graduated ? `
-  <div class="ac-grad-banner">
-    <div class="ac-grad-icon"><svg class=ev-i aria-hidden=true><use href=#ev-graduation></use></svg></div>
-    <div style="flex:1;min-width:180px;">
-      <div style="font-size:13px;font-weight:900;color:var(--white);margin-bottom:3px;">Academy Graduate</div>
-      <div style="font-size:12px;color:#a9b8cc;line-height:1.5;">You finished every course — claim your graduation certificate</div>
-    </div>
-    <button class="ac-grad-btn" onclick="acOpenCertificate('graduation')">Get Certificate →</button>
+  <div class="act-cont" onclick="acOpenCertificate('graduation')">
+    <div class="ac-mod-icon"><svg class=ev-i aria-hidden=true><use href=#ev-graduation></use></svg></div>
+    <div class="act-cont-b"><div class="act-cont-k">You finished every course</div><div class="act-cont-t">Academy Graduate</div></div>
+    <button class="act-cont-btn" onclick="event.stopPropagation();acOpenCertificate('graduation')">Get certificate</button>
+  </div>` : cont ? `
+  <div class="act-cont" onclick="_acOpenModule('${cont.id}')">
+    <div class="ac-mod-icon">${_acIcon(cont.icon)}</div>
+    <div class="act-cont-b"><div class="act-cont-k">${contNew ? 'Start here' : `Continue · ${contP.done}/${contP.total} lessons`}</div><div class="act-cont-t">${esc(cont.title)}</div></div>
+    <button class="act-cont-btn" onclick="event.stopPropagation();_acOpenModule('${cont.id}')">${contNew ? 'Start' : 'Continue'}</button>
   </div>` : ''}
 
-  <div class="ac-stats">
-    <div class="ac-stat" style="${_acModAccent('active')}">
-      <div class="ac-stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-trending></use></svg></div>
-      <div class="ac-stat-val">${streak} day${streak === 1 ? '' : 's'}</div>
-      <div class="ac-stat-sub">Days in a row you've studied</div>
-    </div>
-    <div class="ac-stat" style="${_acModAccent('locked')}">
-      <div class="ac-stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-medal></use></svg></div>
-      <div class="ac-stat-val">${state.moduleBadges.length}/${ACADEMY_MODULES.length} badges</div>
-      <div class="ac-stat-sub">${state.graduated ? 'Academy Graduate 🎓' : 'Finish a course to earn one'}</div>
-    </div>
-    <div class="ac-stat" style="${_acModAccent('done')}">
-      <div class="ac-stat-icon"><svg class=ev-i aria-hidden=true><use href=#ev-star></use></svg></div>
-      <div class="ac-stat-val">${(state.pointsBalance || 0).toLocaleString()} reward points</div>
-      <div class="ac-stat-sub">You get these from placing orders — use them to unlock paid lessons</div>
-    </div>
+  <div class="act-tabs" role="tablist">
+    ${tab('free', 'Free courses', freeMods.length)}
+    ${tab('premium', 'Premium', premiumMods.length)}
+    ${tab('guides', 'PDF guides', ACADEMY_GUIDES.length)}
   </div>
-
-  <div class="ac-group-hd"><span class="t"><svg class=ev-i aria-hidden=true><use href=#ev-book></use></svg> Free Learning Path</span><span class="n">${freeMods.length} courses</span><span class="line"></span></div>
-  <div class="ac-modgrid">
-    ${freeMods.map(mod => _acRenderModCard(mod, state)).join('')}
-  </div>
-
-  ${lockedMods.length ? `
-  <div class="ac-group-hd" id="ac-premium-section"><span class="t"><svg class=ev-i aria-hidden=true><use href=#ev-lock></use></svg> Premium Courses</span><span class="n">${lockedMods.length} to unlock</span><span class="line"></span></div>
-  <div class="ac-modgrid">
-    ${lockedMods.map(mod => _acRenderModCard(mod, state)).join('')}
-  </div>` : ''}`;
+  ${list}`;
   if (_acPendingReplies.length) _acPaintReplyBanner(sec);
-  _acFetchGuides(!_acGuidesLoaded).then(_acPaintGuides).catch(() => { /* keep the buy buttons */ });
+  if (_acTab === 'guides') _acFetchGuides(!_acGuidesLoaded).then(_acPaintGuides).catch(() => { /* keep the buy buttons */ });
+}
+
+function _acSetTab(t) {
+  _acTab = t;
+  const sec = document.getElementById('sec-academy');
+  if (sec && _acState) _acRenderHome(sec, _acState);
 }
 
 // ─── Rendering: module (lesson list) ───────────────────────────────────────
@@ -3232,12 +3239,14 @@ function _acPaintGuides() {
 }
 
 function _acScrollToGuides() {
-  const el = document.getElementById('ac-guides-section');
+  _acSetTab('guides');
+  const el = document.getElementById('ac-guides');
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // Deep link (/?go=academy&m=guide_standard) and the landing page "Buy" buttons.
 async function acOpenGuide(guideId) {
+  _acTab = 'guides';
   if (typeof navTo === 'function') navTo('academy');
   try { if (typeof initAcademyPage === 'function') await initAcademyPage(); } catch (_) {}
   try { await _acFetchGuides(true); _acPaintGuides(); } catch (_) {}

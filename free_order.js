@@ -6,6 +6,31 @@
  * ════════════════════════════════════════════════════════ */
 
 let _foState = null;
+
+(function _foCss() {
+  if (document.getElementById('foCss')) return;
+  const st = document.createElement('style'); st.id = 'foCss';
+  st.textContent = `
+  .fo-tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:10px;padding:4px;margin-bottom:12px;}
+  .fo-tab{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:8px;cursor:pointer;}
+  .fo-tab.on{background:rgba(255,255,255,.1);color:var(--white);}
+  .fo-pick{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer;margin-bottom:8px;}
+  .fo-pick:hover,.fo-pick:focus-visible{border-color:rgba(61,212,74,.5);outline:none;}
+  .fo-gone{padding:12px 14px;border-radius:12px;background:rgba(255,193,7,.05);border:1px solid rgba(255,193,7,.25);}
+  .fo-search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--white);font:inherit;font-size:13.5px;margin-bottom:10px;}
+  .fo-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+  .fo-chip{flex:none;border:1px solid rgba(255,255,255,.12);background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;}
+  .fo-chip.on{background:var(--white);color:#06210a;border-color:var(--white);font-weight:600;}
+  #foAnyList{max-height:46vh;overflow-y:auto;}
+  .fo-wallet-alt{font-size:12.5px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);}
+  .fo-link{border:0;background:none;color:#3dd44a;font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline;}
+  .fo-sel{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);}
+  .fo-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:3px 0;}
+  .fo-row b{color:var(--white);}
+  .fo-total{border-top:1px solid rgba(255,255,255,.1);margin-top:6px;padding-top:8px;color:var(--white);font-weight:600;}
+  .fo-total b{color:#ffc107;font-size:15px;}`;
+  document.head.appendChild(st);
+})();
 let _foTimer = null;
 
 const _FO_STATUS = {
@@ -76,11 +101,11 @@ function _foHistoryBlock(s) {
   const hist = s.history || [];
   if (!hist.length) return '';
   const rows = hist.slice(0, 5).map(h => {
-    const [label, color] = _FO_STATUS[h.order_status] || ['Approved', 'var(--muted)'];
+    const [label, color] = h.credited ? ['Added to Wallet', '#3dd44a'] : (_FO_STATUS[h.order_status] || ['Approved', 'var(--muted)']);
     const d = h.approved_at ? new Date(h.approved_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     return `<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;">
-      <div style="min-width:0;"><div style="font-weight:600;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.service_name || '')}</div>
-        <div style="color:var(--muted);">${(h.quantity || 0).toLocaleString()} · ${d}</div></div>
+      <div style="min-width:0;"><div style="font-weight:600;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.credited ? 'Wallet credit' : (h.service_name || ''))}</div>
+        <div style="color:var(--muted);">${h.credited ? fmtKES(h.value_kes || 0) : (h.quantity || 0).toLocaleString()} · ${d}</div></div>
       <div style="color:${color};font-weight:700;white-space:nowrap;">${label}</div></div>`;
   }).join('');
   return `<div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);">
@@ -117,10 +142,12 @@ async function freeOrderOpen() {
         Link: <b style="color:var(--white);word-break:break-all;">${esc(r.link || '')}</b></div>`
       + _foProgressBlock(s) + _foHistoryBlock(s);
   } else {
-    const list = s.allowed_services || [];
-    const single = list.length === 1 && list[0].usable && !(list[0].alternatives || []).length;
-    _foFlow = { step: single ? 'details' : 'service', svc: single ? list[0] : null, reward: r, single };
+    // Always the picker: recent services first, any service one tap away.
+    const anyRecent = (s.allowed_services || []).some(x => x.usable || (x.alternatives || []).length);
+    _foFlow = { step: 'service', tab: anyRecent ? 'recent' : 'any', svc: null, reward: r, single: false,
+                any: null, plat: 'all', q: '' };
     _foRender();
+    if (_foFlow.tab === 'any') _foLoadAny();
   }
   m.classList.add('show');
 }
@@ -132,10 +159,94 @@ let _foFlow = null;
 
 function _foHeader(r) {
   return `${r.reject_reason ? `<div style="background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.3);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;">Last request was rejected: ${esc(r.reject_reason)}</div>` : ''}
-    <p style="font-size:14px;margin-bottom:12px;"><svg class=ev-i aria-hidden=true><use href=#ev-gift></use></svg> You have a <b>free order</b> worth up to <b style="color:#3dd44a">${fmtKES(r.allowance_kes)}</b> (average of your last ${_foState.required} orders). No payment needed.</p>`;
+    <p style="font-size:14px;margin-bottom:12px;line-height:1.55;"><svg class=ev-i aria-hidden=true><use href=#ev-gift></use></svg> You have a <b>free order</b> worth <b style="color:#3dd44a">${fmtKES(r.allowance_kes)}</b> (average of your last ${_foState.required} orders). Use it on any service. For a bigger order, top it up.</p>`;
 }
 
 function _foGo(step) { _foFlow.svc = null; _foFlow.step = step; _foRender(); }
+
+const _FO_PLAT = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', twitter: 'X / Twitter',
+  telegram: 'Telegram', spotify: 'Spotify', threads: 'Threads', whatsapp: 'WhatsApp', linkedin: 'LinkedIn',
+  snapchat: 'Snapchat', discord: 'Discord', twitch: 'Twitch', soundcloud: 'SoundCloud', other: 'Other' };
+const _foPlatName = k => _FO_PLAT[k] || (k ? k[0].toUpperCase() + k.slice(1) : '');
+
+function _foTab(t) {
+  _foFlow.tab = t; _foFlow.svc = null; _foFlow.step = 'service';
+  _foRender();
+  if (t === 'any' && !_foFlow.any) _foLoadAny();
+}
+
+let _foAnySeq = 0, _foSearchT = null;
+async function _foLoadAny() {
+  const f = _foFlow; if (!f) return;
+  const seq = ++_foAnySeq;
+  f.anyLoading = true;
+  if (!f.any) _foRender();
+  try {
+    const d = await api(`/free-order/any?platform=${encodeURIComponent(f.plat)}&q=${encodeURIComponent(f.q)}&limit=40`);
+    if (seq !== _foAnySeq || _foFlow !== f) return;
+    f.any = d; f.anyErr = null;
+    var firstChips = !f.platforms;
+    if (firstChips) f.platforms = d.platforms;       // chips from the unfiltered list
+  } catch (e) { if (seq === _foAnySeq) f.anyErr = e.message; }
+  f.anyLoading = false;
+  if (_foFlow !== f || f.step !== 'service' || f.tab !== 'any') return;
+  if (firstChips) _foRender(); else _foRenderAnyList();
+}
+function _foPlatPick(k) { _foFlow.plat = k; _foRender(); _foLoadAny(); }
+function _foSearch(v) {
+  _foFlow.q = v;
+  clearTimeout(_foSearchT);
+  _foSearchT = setTimeout(_foLoadAny, 300);
+}
+
+function _foAnyItem(x) {
+  const sub = x.topup_kes
+    ? `${x.min_qty.toLocaleString()} for <b style="color:var(--white)">${fmtKES(x.order_kes)}</b> · you pay <b style="color:#ffc107">${fmtKES(x.topup_kes)}</b>`
+    : `You get <b style="color:#3dd44a">${x.free_qty.toLocaleString()}</b> free`;
+  return `<div role="button" tabindex="0" class="fo-pick" onclick="_foPickAny(${x.service})">
+      <div style="font-size:13.5px;font-weight:600;margin-bottom:3px;">${esc(x.name)}</div>
+      <div style="font-size:12px;color:var(--muted);">${sub}</div></div>`;
+}
+
+function _foRenderAnyList() {
+  const el = document.getElementById('foAnyList'); if (!el) return;
+  const f = _foFlow, d = f.any;
+  if (f.anyErr) { el.innerHTML = `<p style="color:#ff6b6b;font-size:13px;">${esc(f.anyErr)}</p>`; return; }
+  if (!d) { el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><span>Loading services…</span></div>'; return; }
+  const items = d.items || [];
+  if (!items.length) { el.innerHTML = `<p style="color:var(--muted);font-size:13px;">No services match${f.q ? ` "${esc(f.q)}"` : ''}.</p>`; return; }
+  const covered = items.filter(x => !x.topup_kes), top = items.filter(x => x.topup_kes);
+  const head = t => `<div style="font-size:12px;color:var(--muted);margin:12px 0 6px;">${t}</div>`;
+  el.innerHTML = (covered.length ? head('Free') + covered.map(_foAnyItem).join('') : '')
+    + (top.length ? head(`Top up (your ${fmtKES(f.reward.allowance_kes)} is taken off)`) + top.map(_foAnyItem).join('') : '')
+    + (d.total > items.length ? `<p style="color:var(--muted);font-size:12px;margin-top:8px;">Showing ${items.length} of ${d.total}. Search to find more.</p>` : '');
+}
+
+function _foPickAny(id) {
+  const x = ((_foFlow.any || {}).items || []).find(i => i.service === id);
+  if (!x) return;
+  if (!x.topup_kes) { _foFlow.svc = { service: x.service, name: x.name, quantity: x.free_qty }; _foFlow.step = 'details'; }
+  else { _foFlow.svc = x; _foFlow.step = 'topup'; }
+  _foRender();
+}
+
+async function _foToWallet(btn, thenOrder) {
+  btn.disabled = true;
+  try {
+    const d = await api('/free-order/to-wallet', { method: 'POST' });
+    if (typeof walletFetch === 'function') await walletFetch(true);
+    if (typeof walletRefreshCard === 'function') walletRefreshCard();
+    _foState = null;
+    freeOrderRefreshCard();
+    freeOrderClose();
+    if (thenOrder) {
+      if (typeof allServices !== 'undefined' && !allServices.length && typeof loadServices === 'function') await loadServices();
+      const svc = (typeof allServices !== 'undefined' ? allServices : []).find(s => String(s.service) === String(thenOrder));
+      if (svc) { openOrderModal(svc); toast(`${fmtKES(d.credited_kes)} added to your Wallet. It's taken off this order.`, 'success'); return; }
+    }
+    toast(`${fmtKES(d.credited_kes)} added to your Wallet. It's taken off your next order.`, 'success');
+  } catch (e) { toast(e.message, 'error'); btn.disabled = false; }
+}
 
 function _foRender() {
   const body = document.getElementById('freeOrderBody');
@@ -143,28 +254,49 @@ function _foRender() {
   let html = _foHeader(r);
 
   if (f.step === 'service') {
-    const list = _foState.allowed_services || [];
-    const card = 'padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer;';
-    const usableCount = list.filter(x => x.usable).length + list.reduce((n, x) => n + (x.alternatives || []).length, 0);
-    html += `<div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Pick one of your recent services</div>
-      <div style="display:flex;flex-direction:column;gap:8px;">${list.map((s, i) => s.usable ? `
-        <div role="button" tabindex="0" onclick="_foPickService(${s.service}, -1)" style="${card}">
+    const tab = (id, label) => `<button type="button" class="fo-tab${f.tab === id ? ' on' : ''}" onclick="_foTab('${id}')">${label}</button>`;
+    html += `<div class="fo-tabs">${tab('recent', 'Your recent')}${tab('any', 'Any service')}</div>`;
+    if (f.tab === 'recent') {
+      const list = _foState.allowed_services || [];
+      html += `<div style="display:flex;flex-direction:column;gap:8px;">${list.map((s, i) => s.usable ? `
+        <div role="button" tabindex="0" class="fo-pick" onclick="_foPickService(${s.service}, -1)">
           <div style="font-size:13.5px;font-weight:600;margin-bottom:4px;">${esc(s.name)}</div>
           <div style="font-size:12px;color:var(--muted);">You get <b style="color:#3dd44a">${s.quantity.toLocaleString()}</b> free</div>
         </div>` : `
-        <div style="padding:12px 14px;border-radius:12px;background:rgba(255,193,7,.05);border:1px dashed rgba(255,193,7,.35);">
-          <div style="font-size:13.5px;font-weight:600;margin-bottom:2px;text-decoration:line-through;opacity:.7;">${esc(s.name)}</div>
-          ${(s.alternatives || []).length ? `
-            <div style="font-size:12px;color:#ffc107;margin-bottom:8px;">No longer available — choose a similar service instead:</div>
-            <div style="display:flex;flex-direction:column;gap:6px;">${s.alternatives.map(a => `
-              <div role="button" tabindex="0" onclick="_foPickService(${a.service}, ${i})" style="${card}padding:10px 12px;">
-                <div style="font-size:13px;font-weight:600;margin-bottom:3px;">${esc(a.name)}</div>
-                <div style="font-size:12px;color:var(--muted);">You get <b style="color:#3dd44a">${a.quantity.toLocaleString()}</b> free${a.match === 'same_type' ? ' · <span style="color:#3dd44a;">same kind</span>' : ''}</div>
-              </div>`).join('')}</div>` : `
-            <div style="font-size:12px;color:var(--muted);margin:2px 0 8px;">No longer available, and there's no similar service right now.</div>
-            <button class="btn-secondary" style="padding:8px 12px;font-size:12.5px;" onclick="_foAskSupport(${i})"><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Ask support to choose one</button>`}
-        </div>`).join('') || '<p style="color:var(--muted)">No eligible services found. Please contact support.</p>'}</div>
-      ${list.length && !usableCount ? '<p style="color:var(--muted);font-size:13px;margin-top:10px;">None of these services can be used right now. Ask support and we\'ll sort it out — your free order stays saved.</p>' : ''}`;
+        <div class="fo-gone">
+          <div style="font-size:13.5px;font-weight:600;margin-bottom:2px;opacity:.7;">${esc(s.name)}</div>
+          <div style="font-size:12px;color:#ffc107;margin-bottom:${(s.alternatives || []).length ? 8 : 0}px;">No longer available${(s.alternatives || []).length ? '. Similar services:' : ''}</div>
+          ${(s.alternatives || []).length ? `<div style="display:flex;flex-direction:column;gap:6px;">${s.alternatives.map(a => `
+            <div role="button" tabindex="0" class="fo-pick" style="padding:10px 12px;" onclick="_foPickService(${a.service}, ${i})">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px;">${esc(a.name)}</div>
+              <div style="font-size:12px;color:var(--muted);">You get <b style="color:#3dd44a">${a.quantity.toLocaleString()}</b> free</div>
+            </div>`).join('')}</div>` : ''}
+        </div>`).join('')}</div>
+        <button class="btn-secondary" style="margin-top:12px;width:100%;" onclick="_foTab('any')">See all services</button>`;
+    } else {
+      const plats = f.platforms || (f.any && f.any.platforms) || [];
+      html += `<input type="search" id="foSearch" class="fo-search" placeholder="Search services" value="${esc(f.q)}" oninput="_foSearch(this.value)"/>
+        ${plats.length ? `<div class="fo-chips">${[{ key: 'all' }, ...plats].map(p => `<button type="button" class="fo-chip${f.plat === p.key ? ' on' : ''}" onclick="_foPlatPick('${esc(p.key)}')">${p.key === 'all' ? 'All' : esc(_foPlatName(p.key))}</button>`).join('')}</div>` : ''}
+        <div id="foAnyList"></div>`;
+    }
+    if (_foState.wallet_enabled) html += `<div class="fo-wallet-alt">Or <button type="button" class="fo-link" onclick="_foFlow.step='wallet';_foRender()">take ${fmtKES(r.allowance_kes)} as Wallet credit</button> and use it on any order.</div>`;
+
+  } else if (f.step === 'topup') {
+    const x = f.svc;
+    html += `<div onclick="_foGo('service')" style="cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:10px;">← Back</div>
+      <div class="fo-sel">
+        <div style="font-size:13.5px;font-weight:600;margin-bottom:8px;">${esc(x.name)}</div>
+        <div class="fo-row"><span>Smallest order (${x.min_qty.toLocaleString()})</span><b>${fmtKES(x.order_kes)}</b></div>
+        <div class="fo-row"><span>Your free order</span><b style="color:#3dd44a">− ${fmtKES(r.allowance_kes)}</b></div>
+        <div class="fo-row fo-total"><span>You pay by M-Pesa</span><b>${fmtKES(x.topup_kes)}</b></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 12px;">Your ${fmtKES(r.allowance_kes)} goes into your Wallet now, then the order opens with Wallet + M-Pesa selected. You can order more than ${x.min_qty.toLocaleString()} and pay the difference. It counts toward your next free order.</p>
+      <button class="btn-primary" onclick="_foToWallet(this, ${x.service})">Continue to order</button>`;
+
+  } else if (f.step === 'wallet') {
+    html += `<div onclick="_foGo('service')" style="cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:10px;">← Back</div>
+      <p style="font-size:13.5px;line-height:1.6;margin-bottom:12px;">${fmtKES(r.allowance_kes)} goes into your EndaViral Wallet straight away. At checkout it's taken off any order, and M-Pesa pays the rest. No approval needed.</p>
+      <button class="btn-primary" onclick="_foToWallet(this, null)">Add ${fmtKES(r.allowance_kes)} to my Wallet</button>`;
 
   } else if (f.step === 'details') {
     const s = f.svc;
@@ -178,6 +310,7 @@ function _foRender() {
       <button class="btn-primary" id="foSubmitBtn" onclick="freeOrderSubmit()">Send for approval</button>`;
   }
   body.innerHTML = html;
+  if (f.step === 'service' && f.tab === 'any') _foRenderAnyList();
 }
 
 // fromIdx = -1 → one of their own services; otherwise the index of the
@@ -348,6 +481,7 @@ async function loadFreeOrderStats() {
       card('Failed / cancelled', (dl.failed || 0) + (dl.cancelled || 0) + (dl.partial || 0), '#ff6b6b') +
       card('Completion rate', d.completion_rate == null ? '—' : d.completion_rate + '%') +
       card('Value given', fmtKES(d.value_given_kes)) +
+      card('Taken as Wallet credit', `${d.credited || 0} · ${fmtKES(d.credited_kes || 0)}`) +
       card('Avg approval', d.avg_approval_minutes == null ? '—' : d.avg_approval_minutes + ' min');
   } catch (_) { el.innerHTML = ''; }
 }
