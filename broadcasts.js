@@ -9,6 +9,10 @@
  * own message renderer (_ttMsgHtml in admin.js), then the sent list with
  * Delete from all chats / Reuse.
  *
+ * "Also send as SMS": texts every active, non-admin user with a phone as
+ * well ({name} = first name). It sends in the background; progress arrives
+ * live over SSE ({type:'sms_blast'} → bcaOnSmsEvent, routed in auth.js).
+ *
  * Data: /admin/broadcasts/… (admin only; backend routers/broadcasts.py).
  * Loaded when the tab opens — no timers.
  * Depends on globals: api(), toast(), esc(), currentUser, _ttMsgHtml().
@@ -62,6 +66,18 @@ textarea.bca-in{min-height:150px;resize:vertical;line-height:1.5;}
 .bca-stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted);}
 .bca-stats b{color:var(--white);}
 .bca-h-act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.bca-sms{margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(255,255,255,.02);}
+.bca-sms-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;cursor:pointer;}
+.bca-sms-row input{width:20px;height:20px;accent-color:#3dd44a;margin:1px 0 0;flex:none;}
+.bca-sms-row small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45;}
+.bca-sms-row small b{color:var(--white);}
+.bca-sms textarea.bca-in{min-height:84px;}
+.bca-sms-off{font-size:12.5px;color:#ffb74d;margin-top:10px;line-height:1.45;}
+.bca-phone{margin-top:12px;background:#0c1322;border:1px solid var(--border);border-radius:14px;padding:12px;}
+.bca-phone-from{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.bca-phone-bub{background:#24324a;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}
+.bca-smsst{font-weight:700;}
+.bca-smsst.sending{color:var(--gold);} .bca-smsst.done{color:var(--green);} .bca-smsst.bad{color:#ff8a80;}
 `;
   const s = document.createElement('style');
   s.id = 'bcaStyles';
@@ -72,6 +88,9 @@ textarea.bca-in{min-height:150px;resize:vertical;line-height:1.5;}
 const BCA_TOPIC = { announcement: 'Announcement', promo: 'Special offer' };
 
 const BCA_TEMPLATES = [
+  { label: '🎉 New Year', kind: 'announcement', title: 'Happy New Year from EndaViral 🎉',
+    body: 'Thank you for growing with us in 2026. Every follower, view and like you ordered helped a creator, business or dream get seen.\n\nWe\'re ready for an even bigger 2027 with you. Happy New Year from all of us at EndaViral!',
+    sms: "EndaViral: Happy New Year {name}! Thank you for growing with us in 2026. Here's to more followers, views and wins in 2027." },
   { label: 'Discount offer', kind: 'promo', title: '20% off all TikTok followers this weekend',
     body: 'This Friday to Sunday only, every TikTok followers package is **20% cheaper**.\n\nTop up your wallet and order before Sunday midnight to get the discount. Tap **New Order** to start.' },
   { label: '🆕 New service', kind: 'promo', title: 'New: YouTube watch hours',
@@ -84,6 +103,23 @@ let _bcaKind = 'announcement';
 let _bcaAud = null;
 let _bcaConfirmArmed = false;
 let _bcaHistory = [];
+let _bcaSmsOn = false;
+const BCA_SMS_MAX = 480;
+const BCA_SAMPLE_NAME = 'Brian';
+
+/* SMS parts, same rule as the backend (services/bulk_sms.py → parts). */
+const _BCA_GSM = new Set(Array.from('@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€'));
+const _BCA_GSM_EXT = new Set(Array.from('^{}\\[~]|€'));
+function _bcaParts(t) {
+  const chars = Array.from(t);
+  if (chars.every(c => _BCA_GSM.has(c))) {
+    const n = chars.length + chars.filter(c => _BCA_GSM_EXT.has(c)).length;
+    return n <= 160 ? 1 : Math.ceil(n / 153);
+  }
+  const n = t.length;   // UTF-16 units: an emoji takes two
+  return n <= 70 ? 1 : Math.ceil(n / 67);
+}
+function _bcaPersonal(t, name) { return name ? t.split('{name}').join(name) : t.replace(/\s*\{name\}/g, ''); }
 
 function _bcaEsc(v) {
   return String(v == null ? '' : v)
@@ -111,6 +147,8 @@ function _bcaDraft() {
     kind: _bcaKind,
     title: (document.getElementById('bcaTitle')?.value || '').trim(),
     body: (document.getElementById('bcaBody')?.value || '').trim(),
+    send_sms: _bcaSmsOn,
+    sms_text: _bcaSmsOn ? (document.getElementById('bcaSmsText')?.value || '').trim() : null,
   };
 }
 
@@ -119,6 +157,13 @@ function _bcaProblem(d) {
   if (d.title.length > 120) return 'Title is too long (max 120).';
   if (!d.body) return 'Write the message.';
   if (d.body.length > 2000) return 'Message is too long (max 2,000).';
+  if (d.send_sms) {
+    const sm = _bcaAud && _bcaAud.sms;
+    if (!sm || !sm.ready) return 'SMS isn\'t set up yet: add SMS_PROVIDER and its key in Render, or untick "Also send as SMS".';
+    if (sm.sending) return 'An SMS broadcast is still sending. Wait for it to finish or stop it.';
+    if ((d.sms_text || '').length < 5) return 'Write the SMS text.';
+    if (d.sms_text.length > BCA_SMS_MAX) return `The SMS is too long (max ${BCA_SMS_MAX}).`;
+  }
   return '';
 }
 
@@ -141,7 +186,8 @@ function _bcaRenderAudience() {
   const a = _bcaAud;
   el.innerHTML = a ? `
     <div><b>${_bcaFmt(a.users)}</b>users — it goes into each one's chat</div>
-    <div title="Have EndaViral open right now — they get a pop-up instantly"><b>${_bcaFmt(a.online_now)}</b>online now</div>` : '';
+    <div title="Have EndaViral open right now — they get a pop-up instantly"><b>${_bcaFmt(a.online_now)}</b>online now</div>
+    ${a.sms ? `<div title="Active users (not admins) with a phone number, one per number"><b>${_bcaFmt(a.sms.phones)}</b>can get an SMS</div>` : ''}` : '';
 }
 
 let _bcaPrevMode = 'popup';
@@ -163,14 +209,55 @@ function _bcaUpdate() {
   document.getElementById('bcaPrevPopup')?.toggleAttribute('hidden', _bcaPrevMode !== 'popup');
   document.getElementById('bcaPrevChat')?.toggleAttribute('hidden', _bcaPrevMode !== 'chat');
   document.querySelectorAll('.bca-ptabs button').forEach(b => b.classList.toggle('on', b.dataset.m === _bcaPrevMode));
+  _bcaUpdateSms();
   _bcaDisarm();
   _bcaRenderAudience();
+}
+
+function _bcaUpdateSms() {
+  const box = document.getElementById('bcaSmsBox');
+  if (!box) return;
+  const cb = document.getElementById('bcaSmsOn');
+  if (cb) cb.checked = _bcaSmsOn;
+  box.toggleAttribute('hidden', !_bcaSmsOn);
+  const sm = _bcaAud && _bcaAud.sms;
+  const t = (document.getElementById('bcaSmsText')?.value || '').trim();
+  const sample = _bcaPersonal(t, BCA_SAMPLE_NAME);
+  const parts = t ? _bcaParts(sample) : 1;
+  const n = document.getElementById('bcaSmsN');
+  if (n) { n.textContent = `${t.length}/${BCA_SMS_MAX} · ${parts} SMS each`; n.classList.toggle('over', t.length > BCA_SMS_MAX || parts > 1); }
+  const sum = document.getElementById('bcaSmsSum');
+  if (sum) {
+    if (!sm) sum.textContent = 'Loading how many users have a phone…';
+    else {
+      const cost = Math.ceil(sm.phones * parts * (sm.price || 0));
+      sum.innerHTML = `To <b>${_bcaFmt(sm.phones)} users</b> with a phone number · about <b>KES ${_bcaFmt(cost)}</b> · ${parts} SMS each`;
+    }
+  }
+  const off = document.getElementById('bcaSmsOff');
+  if (off) {
+    let msg = '';
+    if (sm && !sm.ready) msg = 'SMS isn\'t set up yet. In Render add SMS_PROVIDER (talksasa or fluxsms) and its key, then press Refresh.';
+    else if (sm && sm.sending) msg = 'An SMS broadcast is still sending. You can send a new one when it finishes.';
+    off.textContent = msg;
+    off.toggleAttribute('hidden', !msg || !_bcaSmsOn);
+  }
+  const bub = document.getElementById('bcaSmsBub');
+  if (bub) bub.textContent = sample || 'Your SMS appears here…';
+}
+
+function bcaToggleSms(on) {
+  _bcaSmsOn = !!on;
+  const ta = document.getElementById('bcaSmsText');
+  if (_bcaSmsOn && ta && !ta.value.trim()) ta.value = 'EndaViral: ';
+  _bcaUpdate();
+  if (_bcaSmsOn && ta) ta.focus();
 }
 
 function _bcaDisarm() {
   _bcaConfirmArmed = false;
   const go = document.getElementById('bcaGo');
-  if (go) { go.classList.remove('confirm'); go.textContent = 'Send to everyone\'s chat →'; }
+  if (go) { go.classList.remove('confirm'); go.textContent = _bcaSmsOn ? 'Send to chats + SMS →' : 'Send to everyone\'s chat →'; }
   const c = document.getElementById('bcaCancel');
   if (c) c.style.display = 'none';
 }
@@ -183,6 +270,10 @@ function bcaUseTemplate(i, src) {
   _bcaKind = t.kind === 'promo' ? 'promo' : 'announcement';
   document.getElementById('bcaTitle').value = t.title || '';
   document.getElementById('bcaBody').value = t.body || '';
+  const smsText = typeof t.sms === 'string' ? t.sms : ((t.sms && t.sms.text) || '');
+  const ta = document.getElementById('bcaSmsText');
+  if (ta) ta.value = smsText;
+  _bcaSmsOn = !!smsText;
   document.getElementById('bcaErr').textContent = '';
   _bcaUpdate();
   document.getElementById('bcaTitle').focus();
@@ -206,7 +297,9 @@ async function bcaSend() {
   if (!_bcaConfirmArmed) {
     _bcaConfirmArmed = true;
     go.classList.add('confirm');
-    go.textContent = `Confirm: send to ${_bcaAud ? _bcaFmt(_bcaAud.users) : 'all'} users`;
+    go.textContent = d.send_sms
+      ? `Confirm: chat to everyone + SMS to ${_bcaAud?.sms ? _bcaFmt(_bcaAud.sms.phones) : 'all'} users`
+      : `Confirm: send to ${_bcaAud ? _bcaFmt(_bcaAud.users) : 'all'} users`;
     document.getElementById('bcaCancel').style.display = '';
     return;
   }
@@ -214,9 +307,13 @@ async function bcaSend() {
   go.textContent = 'Sending…';
   try {
     const r = await api('/admin/broadcasts', { method: 'POST', body: JSON.stringify(d) });
-    toast(`Sent ✓ in ${_bcaFmt(r.recipients)} chats${r.live_delivered ? ` · ${_bcaFmt(r.live_delivered)} online saw it instantly` : ''}`, 'success');
+    toast(`Sent ✓ in ${_bcaFmt(r.recipients)} chats${r.live_delivered ? ` · ${_bcaFmt(r.live_delivered)} online saw it instantly` : ''}${r.sms ? ' · SMS sending now' : ''}`, 'success');
     document.getElementById('bcaTitle').value = '';
     document.getElementById('bcaBody').value = '';
+    const ta = document.getElementById('bcaSmsText');
+    if (ta) ta.value = '';
+    _bcaSmsOn = false;
+    if (r.sms) _bcaLoadAudience();
     _bcaUpdate();
     _bcaLoadHistory();
   } catch (e) {
@@ -265,13 +362,51 @@ function _bcaRenderHistory() {
         <span><svg class=ev-i aria-hidden=true><use href=#ev-message></use></svg> Posted in <b>${_bcaFmt(b.recipients)}</b> chats</span>
         <span title="Had the app open when it was sent"><svg class=ev-i aria-hidden=true><use href=#ev-zap></use></svg> <b>${_bcaFmt(b.live_delivered)}</b> saw it instantly</span>
         ${!live && b.taken_down_at ? `<span><svg class=ev-i aria-hidden=true><use href=#ev-trash></use></svg> Deleted ${_bcaAgo(b.taken_down_at)}</span>` : ''}
+        ${_bcaSmsStats(b.sms)}
       </div>
+      ${b.sms && b.sms.error ? `<div class="bca-hint" style="color:#ff8a80;">${_bcaEsc(b.sms.error)}</div>` : ''}
       <div class="bca-h-act">
+        ${b.sms && b.sms.status === 'sending' ? `<button type="button" class="action-btn danger" id="bcaSmsStop_${id}" onclick="bcaStopSms('${id}')">Stop SMS</button>` : ''}
         ${live ? `<button type="button" class="action-btn danger" id="bcaTd_${id}" onclick="bcaTakeDown('${id}')">Delete from all chats</button>` : ''}
         <button type="button" class="action-btn" onclick="bcaReuse('${id}')">Reuse</button>
       </div>
     </div>`;
   }).join('');
+}
+
+const BCA_SMS_STATE = { sending: 'sending…', done: 'finished', stopped: 'stopped', failed: 'stopped: refused', interrupted: 'cut short' };
+function _bcaSmsStats(sm) {
+  if (!sm) return '';
+  const cls = sm.status === 'sending' ? 'sending' : sm.status === 'done' ? 'done' : 'bad';
+  return `<span><svg class=ev-i aria-hidden=true><use href=#ev-phone></use></svg> SMS: <b>${_bcaFmt(sm.sent)}</b> sent${sm.total ? ` of <b>${_bcaFmt(sm.total)}</b>` : ''}${sm.failed ? ` · <b>${_bcaFmt(sm.failed)}</b> failed` : ''} · <span class="bca-smsst ${cls}">${BCA_SMS_STATE[sm.status] || _bcaEsc(sm.status)}</span></span>`;
+}
+
+async function bcaStopSms(id) {
+  const btn = document.getElementById('bcaSmsStop_' + id);
+  if (btn && btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1';
+    btn.textContent = 'Tap again to stop the SMS';
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.textContent = 'Stop SMS'; } }, 4000);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api(`/admin/broadcasts/${encodeURIComponent(id)}/sms/stop`, { method: 'POST' });
+    toast(`SMS stopped · ${_bcaFmt(r.sent)} already sent`, 'success');
+    _bcaLoadHistory();
+    _bcaLoadAudience();
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    toast(_bcaEsc(e.message || 'Failed'), 'error');
+  }
+}
+
+/* Live SMS progress pushed to admins (auth.js routes {type:'sms_blast'} here). */
+function bcaOnSmsEvent(evt) {
+  if (!evt || !evt.broadcast_id || !evt.sms) return;
+  const b = _bcaHistory.find(x => x.id === evt.broadcast_id);
+  if (b) { b.sms = evt.sms; _bcaRenderHistory(); }
+  if (evt.sms.status !== 'sending' && _bcaAud && _bcaAud.sms && _bcaAud.sms.sending) _bcaLoadAudience();
 }
 
 async function _bcaLoadHistory() {
@@ -320,6 +455,17 @@ function loadAdminBroadcasts() {
           <label class="bca-lbl" for="bcaBody">Message <span class="n" id="bcaBodyN">0/2000</span></label>
           <textarea class="bca-in" id="bcaBody" maxlength="2100" placeholder="Write your message…" oninput="_bcaUpdate()"></textarea>
           <div class="bca-hint">Line breaks are kept. Wrap words in <code>**double stars**</code> to make them <b>bold</b>.</div>
+
+          <div class="bca-sms">
+            <label class="bca-sms-row"><input type="checkbox" id="bcaSmsOn" onchange="bcaToggleSms(this.checked)"><span>Also send as SMS<small id="bcaSmsSum">Loading how many users have a phone…</small></span></label>
+            <div id="bcaSmsBox" hidden>
+              <label class="bca-lbl" for="bcaSmsText">SMS text <span class="n" id="bcaSmsN">0/480 · 1 SMS each</span></label>
+              <textarea class="bca-in" id="bcaSmsText" maxlength="500" placeholder="EndaViral: …" oninput="_bcaUpdate()"></textarea>
+              <div class="bca-hint"><code>{name}</code> becomes each user's first name. Start with <b>EndaViral:</b> so people know who it's from. One SMS per phone number; admin accounts are skipped. Keep it to 1 SMS (160 characters, no emoji) to keep the cost down.</div>
+              <div class="bca-sms-off" id="bcaSmsOff" role="status" hidden></div>
+              <div class="bca-phone"><div class="bca-phone-from">What ${BCA_SAMPLE_NAME} sees on his phone</div><div class="bca-phone-bub" id="bcaSmsBub"></div></div>
+            </div>
+          </div>
 
           <div class="bca-send">
             <button type="button" class="bca-go" id="bcaGo" onclick="bcaSend()">Send to everyone's chat →</button>

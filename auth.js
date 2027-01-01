@@ -320,6 +320,9 @@ async function startEventStream() {
       } else if (evt.type === 'broadcast' || evt.type === 'broadcast_removed') {
         // Admin → everyone message: big pop-up + chat refresh (broadcasts.js).
         if (typeof bcOnEvent === 'function') bcOnEvent(evt);
+      } else if (evt.type === 'sms_blast') {
+        // Admin → Broadcasts: live progress of the SMS copy (broadcasts.js).
+        if (typeof bcaOnSmsEvent === 'function') bcaOnSmsEvent(evt);
       } else if (evt.type === 'wallet_credit') {
         // A failed paid order was refunded to the EndaViral Wallet (order_wallet.js).
         if (typeof walletOnPush === 'function') walletOnPush(evt);
