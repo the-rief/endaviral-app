@@ -5720,6 +5720,12 @@ async function placeOrder() {
   // EndaViral Wallet: wallet only (no M-Pesa prompt), wallet + M-Pesa, or M-Pesa only.
   const _wp = typeof walletPayInfo === 'function' ? walletPayInfo(costKes) : { method: 'mpesa', wallet: 0, mpesa: costKes };
   if (!phone && _wp.mpesa > 0) { toast('Please enter your M-Pesa phone number', 'error'); return; }
+  // Same rule as the backend and EQOPAY: Safaricom numbers only (07…/01…/2547…/2541…).
+  if (phone && _wp.mpesa > 0 && !/^(?:0[71]\d{8}|[71]\d{8}|254[71]\d{8})$/.test(phone.replace(/[\s+-]/g, ''))) {
+    toast('Enter a valid Safaricom M-Pesa number, e.g. 0712345678 or 0112345678.', 'error');
+    document.getElementById('omPhone').focus();
+    return;
+  }
   const btn = document.getElementById('placeOrderBtn');
   btn.textContent = _wp.mpesa > 0 ? 'Sending STK Push…' : 'Paying with wallet…';
   btn.classList.add('loading');
@@ -5784,6 +5790,13 @@ async function placeOrder() {
     // BEFORE any M-Pesa prompt, so nothing was charged and it isn't a payment
     // failure. Staff are alerted by the backend; no ticket in the customer's
     // chat. (The message check covers a backend without X-Error-Code.)
+    // The request itself was refused (e.g. not a Safaricom number, balance too low):
+    // the customer can fix it, nothing is broken and nothing was charged, so show
+    // the reason and don't open a support ticket.
+    if (e.status === 400 || e.status === 422) {
+      toast(msg || 'Please check your details and try again.', 'error');
+      return;
+    }
     const _lmsg = msg.toLowerCase();
     const isProviderDown = (e.code && e.code.startsWith('provider_'))
       || (e.status === 503 && (_lmsg.includes("can't confirm availability") || _lmsg.includes('temporarily unavailable')));
